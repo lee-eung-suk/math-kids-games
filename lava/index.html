@@ -31,7 +31,7 @@
   .logo-img { width: min(460px, 100%); display: block; margin: 0 auto -6px; filter: drop-shadow(0 8px 0 rgba(42,33,80,.5)); animation: bob 2.4s ease-in-out infinite; }
   .hero-art { height: min(42vh, 360px); filter: drop-shadow(0 14px 10px rgba(0,0,0,.45)); animation: bob 1.8s ease-in-out infinite; }
   .stage-list { display: grid; gap: 12px; }
-  .stage-card { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 12px; text-align: left; padding: 10px 16px; min-height: 84px; justify-content: stretch; }
+  .stage-card { --cap: 42px; display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 12px; text-align: left; padding: 10px 16px; min-height: 84px; justify-content: stretch; }
   .stage-card .num { font-family: 'Black Han Sans','Jua'; font-size: 40px; background: rgba(255,255,255,.3); border-radius: 16px; text-align: center; line-height: 60px; border: 3px solid rgba(42,33,80,.35); }
   .stage-card b { display: block; font-size: clamp(22px, 3vw, 28px); font-weight: normal; }
   .stage-card small { font-size: 16px; opacity: .95; }
@@ -56,7 +56,7 @@
 <canvas id="game" aria-label="용암 타워 게임 화면"></canvas>
 
 <div class="hud" id="hud" hidden>
-  <button class="btn white small icon-btn" id="pauseBtn" aria-label="잠깐 멈추기"><svg width="20" height="22" viewBox="0 0 20 22" aria-hidden="true"><rect x="2" y="2" width="6" height="18" rx="2" fill="#2a2150"/><rect x="12" y="2" width="6" height="18" rx="2" fill="#2a2150"/></svg></button>
+  <button class="btn round ico-pause" id="pauseBtn" aria-label="잠깐 멈추기" style="width:56px"></button>
   <div class="chip plain stage-chip" id="stageName">1단계</div>
   <div class="grow"></div>
   <div class="chip" aria-label="동전"><img class="ico" src="../assets/ui-coin.png" alt=""><span id="coinTxt">0</span></div>
@@ -65,10 +65,10 @@
 <div class="meter" id="meter" hidden aria-hidden="true"><img src="../assets/platL-4.png" alt=""><i id="meterFill"></i><b id="meterLava"></b></div>
 <div class="pad" id="pad" hidden>
   <div class="lr">
-    <button class="btn blue round" id="leftBtn" aria-label="왼쪽으로">◀</button>
-    <button class="btn blue round" id="rightBtn" aria-label="오른쪽으로">▶</button>
+    <button class="btn round ico-left" id="leftBtn" aria-label="왼쪽으로">◀</button>
+    <button class="btn round ico-right" id="rightBtn" aria-label="오른쪽으로">▶</button>
   </div>
-  <button class="btn green round jump" id="jumpBtn" aria-label="점프">점프</button>
+  <button class="btn round ico-up jump" id="jumpBtn" aria-label="점프"></button>
 </div>
 <button class="btn pink" id="actBtn"><img class="ico" src="../assets/prizeA-6.png" alt="">인형뽑기 하기!</button>
 <div class="sr-only" aria-live="polite" id="live"></div>
@@ -107,9 +107,8 @@
 <!-- 수학 문 -->
 <div class="overlay" id="quizScr" role="dialog" aria-modal="true" aria-labelledby="quizQ">
   <div class="panel" id="quizPanel">
-    <div class="ribbon" id="quizMsg" style="background:linear-gradient(#ffd23a,#f2a100);color:#4a2a00;text-shadow:none">수학 문을 열어요!</div>
+    <div class="ribbon gold" id="quizMsg">수학 문을 열어요!</div>
     <div class="question" id="quizQ">3 + 4 = ?</div>
-    <button class="btn white small" id="readBtn" aria-label="문제 읽어주기"><img class="ico" src="../assets/ui-speaker.png" alt="">읽어줘</button>
     <div class="hint" id="quizHint"></div>
     <div class="choices" id="quizChoices"></div>
   </div>
@@ -130,7 +129,7 @@
 <!-- 탈출 성공 -->
 <div class="overlay" id="clearScr" role="dialog" aria-modal="true">
   <div class="panel">
-    <div class="ribbon" style="background:linear-gradient(#5fe08f,#1fa65a)">탈출 성공!</div>
+    <div class="ribbon green">탈출 성공!</div>
     <div class="stars-big" id="clearStars"></div>
     <p id="clearInfo"></p>
     <div class="row">
@@ -445,7 +444,6 @@ function openQuiz(idx) {
   });
   $('quizScr').classList.add('show');
   setTimeout(() => box.firstChild && box.firstChild.focus(), 50);
-  Kit.speak(Kit.mathToSpeech(q.text));
 }
 function answer(v, btn) {
   if (!Q || mode !== 'quiz') return;
@@ -472,7 +470,6 @@ function answer(v, btn) {
     say('다시 해 보아요. 그림 힌트가 나왔어요.');
   }
 }
-$('readBtn').onclick = () => Q && Kit.speak(Kit.mathToSpeech(Q.q.text));
 
 /* ---------------- 인형뽑기 ---------------- */
 function openClaw() {

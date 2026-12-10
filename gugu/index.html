@@ -45,7 +45,7 @@
   .msg { font-size: clamp(18px, 2.8vw, 24px); text-align: center; min-height: 1.4em; }
   .ctrl .question { text-align: center; margin: 0; font-size: clamp(42px, 8vw, 72px); }
   .ctrl .choices { margin-top: 0; }
-  .ctrl .choices .btn { min-height: 66px; }
+  .ctrl .choices .btn { min-height: 66px; --cap: 34px; }
   .acts { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
   .acts .btn { flex: 1; min-width: 120px; }
   /* 목록 */
@@ -116,7 +116,7 @@
       <div class="hint" id="bHint"></div>
       <div class="acts">
         <button class="btn yellow small" id="ballBtn">🟡 구구볼 (<span id="ballTxt2">0</span>)</button>
-        <button class="btn white small" id="readBtn" aria-label="문제 읽어주기"><img class="ico" src="../assets/ui-speaker.png" alt=""></button>
+        
         <button class="btn blue small" id="tableBtn">📋 구구단표</button>
         <button class="btn gray small" id="runBtn">🏃 도망</button>
       </div>
@@ -322,7 +322,6 @@ function nextQ() {
     box.appendChild(b);
   });
   updateBars();
-  Kit.speak(Kit.mathToSpeech(B.q.text));
 }
 function lockChoices(on) { [...$('bChoices').children].forEach(b => { if (on) b.dataset.lock = 1; else delete b.dataset.lock; }); }
 
@@ -408,7 +407,6 @@ function ballDone(ok) {
   }
 }
 $('runBtn').onclick = () => { if (B && !B.ballAnim) { Kit.sfx.tap(); endBattle('run'); } };
-$('readBtn').onclick = () => B && B.q && Kit.speak(Kit.mathToSpeech(B.q.text));
 $('tableBtn').onclick = () => {
   if (!B || !B.q) return;
   const d = B.q.a;

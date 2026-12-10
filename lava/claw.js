@@ -26,9 +26,9 @@
     <div class="cm-panel">
       <div class="cm-coin"><img class="ico" src="../assets/ui-coin.png" alt=""><b class="cm-coins">0</b><small>한 번 ${COST}개</small></div>
       <div class="cm-pad">
-        <button class="btn blue round cm-l" aria-label="집게 왼쪽으로">◀</button>
+        <button class="btn round ico-left cm-l" aria-label="집게 왼쪽으로">◀</button>
         <button class="btn pink cm-go" aria-label="집게 내리기">뽑기!</button>
-        <button class="btn blue round cm-r" aria-label="집게 오른쪽으로">▶</button>
+        <button class="btn round ico-right cm-r" aria-label="집게 오른쪽으로">▶</button>
       </div>
       <button class="btn gray small cm-exit">나가기</button>
     </div>

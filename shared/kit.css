@@ -154,3 +154,49 @@ img { -webkit-user-drag: none; }
 
 #kit-error { position: fixed; inset: 0; z-index: 999; display: none; align-items: center; justify-content: center; background: rgba(20,12,40,.7); }
 #kit-error.show { display: flex; }
+
+/* ============ 제미나이로 만든 버튼 그림 입히기 ============ */
+/* 알약 버튼: 양 끝 둥근 부분은 그대로, 가운데만 늘어나요 (그림 403×155) */
+.btn {
+  --img: url(../assets/btn-red.png); --cap: 30px;
+  background: none; border: 0; border-radius: 0; box-shadow: none;
+  border-image: var(--img) 77 80 77 80 fill / 50% var(--cap) stretch;
+  padding: 8px calc(var(--cap) * .7) 14px;
+  text-shadow: 2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 2px 0 var(--ink), 0 -2px 0 var(--ink), 1.5px 1.5px 0 var(--ink), -1.5px 1.5px 0 var(--ink), 1.5px -1.5px 0 var(--ink), -1.5px -1.5px 0 var(--ink), 0 4px 0 var(--ink);
+  filter: drop-shadow(0 5px 6px rgba(30, 20, 70, .22));
+}
+.btn::before, .btn::after { content: none; }
+.btn:hover { filter: drop-shadow(0 5px 6px rgba(30, 20, 70, .22)) brightness(1.06); }
+.btn:active, .btn.pressed { transform: translateY(4px) scale(.98); box-shadow: none; filter: brightness(.95); }
+.btn.small { --cap: 23px; box-shadow: none; padding: 5px 20px 10px; }
+.btn.small:active { box-shadow: none; }
+.btn.green { --img: url(../assets/btn-green.png); }
+.btn.blue { --img: url(../assets/btn-blue.png); }
+.btn.yellow { --img: url(../assets/btn-yellow.png); --t: #fff; }
+.btn.pink { --img: url(../assets/btn-pink.png); }
+.btn.purple { --img: url(../assets/btn-purple.png); }
+.btn.orange { --img: url(../assets/btn-orange.png); }
+.btn.red { --img: url(../assets/btn-red.png); }
+.btn.white, .btn.gray { --img: url(../assets/btn-cream.png); --t: var(--ink); text-shadow: 0 2px 0 #fff; }
+.btn.gray { filter: saturate(0) brightness(.92); }
+.btn[disabled] { filter: grayscale(1) brightness(1.08); opacity: .55; }
+.btn .ico { filter: drop-shadow(0 2px 0 rgba(42, 33, 80, .35)); }
+/* 동그란 버튼: 화살표·멈춤 그림을 그대로 써요 */
+.btn.round { border-image: none; background: center / contain no-repeat var(--rimg, url(../assets/rb-check.png)); color: transparent; text-shadow: none; padding: 0; }
+.btn.round.ico-left { --rimg: url(../assets/rb-left.png); }
+.btn.round.ico-right { --rimg: url(../assets/rb-right.png); }
+.btn.round.ico-up { --rimg: url(../assets/rb-up.png); }
+.btn.round.ico-down { --rimg: url(../assets/rb-down.png); }
+.btn.round.ico-pause { --rimg: url(../assets/rb-pause.png); }
+/* 리본 제목 */
+.ribbon {
+  --rib: url(../assets/ribbon-red.png);
+  background: none; border: 0; border-radius: 0; box-shadow: none;
+  border-image: var(--rib) 0 215 0 215 fill / 0 1.9em stretch;
+  padding: .26em 2.1em .62em; font-size: clamp(22px, 3.6vw, 32px); min-width: 7em;
+  text-shadow: 2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 2px 0 var(--ink), 0 -2px 0 var(--ink), 0 4px 0 var(--ink);
+  filter: drop-shadow(0 5px 4px rgba(30, 20, 70, .25));
+}
+.ribbon.green { --rib: url(../assets/ribbon-green.png); }
+.ribbon.gold { --rib: url(../assets/ribbon-gold.png); }
+.choices .btn { --cap: 40px; }
