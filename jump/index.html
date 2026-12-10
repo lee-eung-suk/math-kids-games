@@ -114,6 +114,8 @@
 </div>
 
 <script src="../shared/kit.js"></script>
+<script src="../shared/qrcode.min.js"></script>
+<script src="../shared/qr.js"></script>
 <script>
 (function () {
 'use strict';
@@ -590,7 +592,7 @@ function showTitle() {
   $('titleScr').classList.add('show');
   requestAnimationFrame(drawPreview);
 }
-Kit.soundButtons($('soundSlot'));
+Kit.soundButtons($('soundSlot')); QR.button($('soundSlot'), 'jump/');
 function drawRelax() {
   const b = $('relaxBtn');
   b.innerHTML = `<img class="ico" src="../assets/ui-clock.png" alt="" style="${save.timer ? '' : 'filter:grayscale(1);opacity:.5'}">${save.timer ? '시간 제한 켜짐' : '느긋하게 (시간 제한 없음)'}`;

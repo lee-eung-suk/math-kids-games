@@ -31,6 +31,7 @@
 <main>
   <h1>수학 게임 3총사</h1>
   <p class="lead">우리 반 친구들이 직접 그리고 쓴 아이디어로 만든 게임이에요! 🎮</p>
+  <div id="qrSlot" style="text-align:center;margin:-10px 0 22px"></div>
   <div class="games">
     <a class="game" href="lava/">
       <div class="thumb" style="background-image:url(assets/bg-lava.jpg)"><img src="assets/hero-lava.png" alt="" style="left:8%"><img src="assets/claw.png" alt="" style="right:8%;height:70%"></div>
@@ -65,5 +66,8 @@
   </div>
   <footer>모든 캐릭터와 몬스터는 이 게임만을 위해 새로 만든 오리지널이에요. 기록은 이 기기에 저장돼요.</footer>
 </main>
+<script src="shared/qrcode.min.js"></script>
+<script src="shared/qr.js"></script>
+<script>QR.button(document.getElementById('qrSlot'), null, 'btn yellow').lastChild.textContent = 'QR 코드로 들어오기';</script>
 </body>
 </html>

@@ -75,7 +75,7 @@
     <h1 class="big" style="margin:0"><img src="../assets/logo-gugu.png" alt="구구몬 대모험" style="width:min(380px,80%);display:block;margin:-6px auto 0;filter:drop-shadow(0 6px 0 rgba(42,33,80,.4))" onerror="this.replaceWith('구구몬 대모험')"></h1>
     <p class="sub" id="titleSub">구구단을 맞혀서 몬스터를 모으고 키워요!</p>
     <div id="starterArea"></div>
-    <div class="row">
+    <div class="row" id="titleRow">
       <button class="btn green" id="continueBtn" hidden>▶ 이어서 모험하기</button>
       <a class="btn white small" href="../index.html"><img class="ico" src="../assets/ui-home.png" alt="">처음으로</a>
     </div>
@@ -149,6 +149,8 @@
 </div>
 
 <script src="../shared/kit.js"></script>
+<script src="../shared/qrcode.min.js"></script>
+<script src="../shared/qr.js"></script>
 <script src="monsters.js"></script>
 <script>
 (function () {
@@ -236,7 +238,7 @@ function goMap() {
     box.appendChild(b);
   });
 }
-if (!$('soundSlot').children.length) Kit.soundButtons($('soundSlot'));
+if (!$('soundSlot').children.length) { Kit.soundButtons($('soundSlot')); QR.button($('soundSlot'), 'gugu/'); }
 $('teamBtn').onclick = openTeam; $('dexBtn').onclick = openDex;
 $('teamBack').onclick = goMap; $('dexBack').onclick = goMap;
 
@@ -605,6 +607,7 @@ const step = Kit.safe(now => { const dt = Math.min(.05, (now - last) / 1000); la
 const loop = now => { requestAnimationFrame(loop); step(now); };
 requestAnimationFrame(loop);
 title();
+QR.button($('titleRow'), 'gugu/');
 window.__gugu = { save, get B() { return B; }, gainXp, MONS };
 })();
 </script>

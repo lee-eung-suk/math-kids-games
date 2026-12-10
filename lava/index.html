@@ -141,6 +141,8 @@
 </div>
 
 <script src="../shared/kit.js"></script>
+<script src="../shared/qrcode.min.js"></script>
+<script src="../shared/qr.js"></script>
 <script src="claw.js"></script>
 <script>
 (function () {
@@ -541,7 +543,7 @@ function showTitle() {
   });
   $('titleScr').classList.add('show');
 }
-Kit.soundButtons($('soundSlot'));
+Kit.soundButtons($('soundSlot')); QR.button($('soundSlot'), 'lava/');
 
 /* ---------------- 조작 ---------------- */
 function hold(btn, k) {
