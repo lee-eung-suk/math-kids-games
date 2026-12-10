@@ -2,6 +2,8 @@
 (function () {
   'use strict';
   const BASE = 'https://math-kids-games.vercel.app/';
+  // 이 사이트의 첫 화면 주소(내 컴퓨터에서 열어도 같은 곳으로)
+  const HOME = ((document.currentScript && document.currentScript.src) || BASE).replace(/shared\/qr\.js.*$/, '');
   const ALL = [
     { path: '', name: '수학 게임 3총사', sub: '세 게임 모두' },
     { path: 'lava/', name: '용암 타워 탈출', sub: '더하기·빼기' },
@@ -23,6 +25,9 @@
   .qr-card svg { width: 100%; height: auto; display: block; }
   .qr-card b { display: block; font-size: 19px; font-weight: normal; margin-top: 4px; }
   .qr-card small { font-size: 14px; opacity: .7; }
+  .qr-big { display: block; border-radius: 12px; }
+  .qr-big:hover, .qr-big:focus-visible { outline: 5px solid #3d9bff; outline-offset: 4px; }
+  .qr-url { color: inherit; text-decoration: none; }
   .qr-big svg { width: min(70vh, 82vw, 520px); height: auto; display: block; margin: 0 auto; }
   .qr-url { font-size: clamp(16px, 2.6vw, 22px); word-break: break-all; background: #fff3cf; border-radius: 12px; padding: 6px 12px; display: inline-block; margin: 10px 0 4px; }
   .qr-home { display: inline-flex; align-items: center; gap: 16px; background: #fff; border: 4px solid #2a2150; border-radius: 26px; box-shadow: 0 7px 0 #2a2150; padding: 12px 22px 12px 12px; cursor: pointer; font: inherit; color: #2a2150; text-align: left; }
@@ -51,9 +56,9 @@
   function showOne(item, withBack) {
     mount();
     const url = BASE + item.path;
-    box.innerHTML = `<h2>${item.name}</h2><p>태블릿·휴대폰 카메라로 찍으면 게임 3총사 첫 화면이 열려요!</p>
-      <div class="qr-big">${svg(url)}</div><div class="qr-url">${url.replace('https://', '')}</div>
-      <div class="qr-row">${withBack ? '<button class="btn blue small" data-back>◀ 모두 보기</button>' : ''}<button class="btn green" data-close>닫기</button></div>`;
+    box.innerHTML = `<h2>${item.name}</h2><p>카메라로 찍거나, QR을 누르면 게임 3총사 첫 화면으로 가요!</p>
+      <a class="qr-big" href="${HOME + item.path}" aria-label="${item.name} 페이지로 들어가기" title="누르면 들어가요">${svg(url)}</a><a class="qr-url" href="${HOME + item.path}">${url.replace('https://', '')}</a>
+      <div class="qr-row">${withBack ? '<button class="btn blue small" data-back>◀ 모두 보기</button>' : ''}<a class="btn blue" href="${HOME + item.path}">${item.path ? '들어가기' : '첫 화면으로 가기'}</a><button class="btn green" data-close>닫기</button></div>`;
     box.querySelector('[data-close]').onclick = close;
     const b = box.querySelector('[data-back]'); if (b) b.onclick = showAll;
     ov.classList.add('show'); box.querySelector('[data-close]').focus();
