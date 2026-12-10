@@ -65,6 +65,15 @@
   .detail-cv { width: 180px; height: 180px; display: block; margin: 0 auto; }
   .xpbar { height: 14px; background: #eee; border-radius: 7px; overflow: hidden; margin: 6px auto; width: 80%; }
   .xpbar i { display: block; height: 100%; background: linear-gradient(90deg, #7cf, #b47bff); }
+  .stage-title { font-family: 'Black Han Sans', 'Jua'; font-size: clamp(24px, 3.6vw, 32px); margin: 14px 0 4px; text-align: center; }
+  .stage-title small { font-size: .6em; font-family: Jua, sans-serif; opacity: .8; }
+  .stages { margin-bottom: 8px; }
+  .area .clear { font-size: 14px; background: #fff; border-radius: 10px; padding: 0 8px; }
+  #decoCv { width: 220px; height: 220px; }
+  .deco-item { background: #fff; border-radius: 18px; padding: 8px; text-align: center; font-size: 17px; border: 4px solid #eee; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .deco-item.on { border-color: #2ec26b; background: #eafff1; }
+  .deco-item .ic { font-size: 42px; line-height: 1.1; }
+  .deco-item .btn { width: 100%; }
 </style>
 </head>
 <body>
@@ -88,14 +97,20 @@
     <a class="btn white small icon-btn" href="../index.html" aria-label="처음으로"><img class="ico" src="../assets/ui-home.png" alt=""></a>
     <div class="chip" aria-label="구구볼 개수">🟡 구구볼 <b id="ballTxt">10</b></div>
     <div class="chip"><img class="ico" src="../assets/ui-trophy.png" alt="">도감 <b id="dexTxt">0</b>/152</div>
+    <div class="chip" aria-label="코인"><img class="ico" src="../assets/ui-coin.png" alt=""><b id="coinTxt">0</b></div>
     <div class="grow"></div>
     <span id="soundSlot" class="row" style="margin:0"></span>
   </div>
   <div class="wrap">
     <div class="row" style="margin:0 0 12px">
       <button class="btn yellow" id="teamBtn">🐾 내 몬스터</button>
+      <button class="btn pink" id="decoBtn">🎀 꾸미기</button>
       <button class="btn purple" id="dexBtn"><img class="ico" src="../assets/ui-trophy.png" alt="">도감</button>
     </div>
+    <h2 class="stage-title">⭐ 스테이지 모험 <small id="stageProg"></small></h2>
+    <p class="sub" style="margin:0 0 10px">2단·5단·6단으로 계절·얼음·용암 스테이지를 깨요! 몬스터 3마리를 이기면 클리어, 다 깨면 코인 보너스!</p>
+    <div class="areas stages" id="stages"></div>
+    <h2 class="stage-title">🗺️ 자유 모험</h2>
     <p class="sub" style="margin:0 0 10px">어디로 모험을 떠날까요? 구구단 <b>단</b>을 골라요!</p>
     <div class="areas" id="areas"></div>
   </div>
@@ -130,6 +145,16 @@
   <div class="wrap">
     <p class="sub" style="margin-top:0">함께 싸울 몬스터를 눌러서 골라요. 레벨 5·9에 진화, 레벨 13에 메가진화!</p>
     <div class="grid" id="teamGrid"></div>
+  </div>
+</section>
+
+<!-- 꾸미기 -->
+<section class="screen" id="decoScr">
+  <div class="bar"><button class="btn white small" id="decoBack">◀ 지도</button><div class="chip"><img class="ico" src="../assets/ui-coin.png" alt="">코인 <b id="coinTxt2">0</b></div></div>
+  <div class="wrap">
+    <canvas id="decoCv" class="detail-cv" width="360" height="360" aria-hidden="true"></canvas>
+    <p class="sub" id="decoInfo" style="margin-top:0"></p>
+    <div class="grid" id="decoGrid"></div>
   </div>
 </section>
 
@@ -177,9 +202,29 @@ const AREAS = [
   { dan: -1, n: '전설의 봉우리', em: '👑', legend: true, col: '#ffcce0', sub: '전설의 새 3마리' },
 ];
 
+/* 스테이지 모험: 2단·5단·6단 × 계절 · 얼음 · 용암 */
+const STAGE_BATTLES = 3;  // 몬스터 3마리를 이기면 클리어 (마지막은 대장)
+const STAGES = [
+  { n: '봄 스테이지', em: '🌸', dans: [2], types: [2, 6], col: '#ffe0ef', theme: 'spring', sub: '2단' },
+  { n: '여름 스테이지', em: '☀️', dans: [5], types: [1, 3], col: '#d6f3ff', theme: 'summer', sub: '5단' },
+  { n: '가을 스테이지', em: '🍁', dans: [6], types: [5, 0], col: '#ffe2c2', theme: 'autumn', sub: '6단' },
+  { n: '겨울 스테이지', em: '⛄', dans: [2, 5, 6], types: [4, 6], col: '#f2f8ff', theme: 'winter', sub: '2·5·6단 섞기' },
+  { n: '얼음 스테이지', em: '🧊', dans: [2, 5, 6], types: [4, 1], col: '#c9f1ff', theme: 'ice', sub: '2·5·6단 · 얼음 대장' },
+  { n: '용암 스테이지', em: '🌋', dans: [2, 5, 6], types: [0, 5], col: '#ffc4a0', theme: 'lava', sub: '2·5·6단 · 용암 대장' },
+].map((s, i) => ({ ...s, stage: i, dan: s.dans[0] }));
+const ALL_CLEAR_BONUS = 50;
+const ACCS = [
+  { ic: '', n: '없음', p: 0 }, { ic: '🎀', n: '리본', p: 10 }, { ic: '🌸', n: '꽃 핀', p: 10 }, { ic: '🧢', n: '모자', p: 15 },
+  { ic: '🎩', n: '신사 모자', p: 20 }, { ic: '⭐', n: '별 핀', p: 20 }, { ic: '🥳', n: '파티 모자', p: 25 }, { ic: '👑', n: '왕관', p: 40 },
+];
+let RUN = null; // 지금 도전 중인 스테이지 { area, won }
+
 const SAVE_KEY = 'gugu-mon-v1';
-const save = Kit.load(SAVE_KEY, { team: [], active: 0, balls: 10, seen: {}, caught: {}, uid: 1, wins: 0 });
+const save = Kit.load(SAVE_KEY, { team: [], active: 0, balls: 10, seen: {}, caught: {}, uid: 1, wins: 0, coins: 0, stageClear: [], allClear: false, accs: [''] });
 if (!Array.isArray(save.team)) save.team = [];
+if (!Array.isArray(save.stageClear)) save.stageClear = [];
+if (!Array.isArray(save.accs)) save.accs = [''];
+if (typeof save.coins !== 'number') save.coins = 0;
 const persist = () => Kit.save(SAVE_KEY, save);
 const caughtCount = () => Object.keys(save.caught).length;
 const activeMon = () => save.team.find(t => t.uid === save.active) || save.team[0];
@@ -194,7 +239,7 @@ function title() {
   if (save.team.length) {
     $('continueBtn').hidden = false; $('titleSub').textContent = `다시 왔구나! 지금까지 ${caughtCount()}종류를 모았어요.`;
     const c = document.createElement('canvas'); c.width = c.height = 240; c.style.cssText = 'width:180px;height:180px;display:block;margin:0 auto';
-    area.appendChild(c); const a = activeMon(); Mons.drawTo(c, MONS[a.id], { mega: a.mega });
+    area.appendChild(c); const a = activeMon(); Mons.drawTo(c, MONS[a.id], { mega: a.mega, acc: a.acc });
     $('continueBtn').focus();
     return;
   }
@@ -226,8 +271,23 @@ function addMon(id, lv = 1) {
 /* ---------------- 지도 ---------------- */
 function goMap() {
   show('mapScr');
+  RUN = null;
   $('ballTxt').textContent = save.balls;
   $('dexTxt').textContent = caughtCount();
+  $('coinTxt').textContent = save.coins;
+  const sbox = $('stages'); sbox.innerHTML = '';
+  const nClear = STAGES.filter(s => save.stageClear[s.stage]).length;
+  $('stageProg').textContent = `(${nClear}/${STAGES.length} 클리어${save.allClear ? ' · 🏆 모두 클리어!' : ''})`;
+  STAGES.forEach(s => {
+    const b = document.createElement('button'); b.className = 'area'; b.style.background = s.col;
+    const locked = s.stage > 0 && !save.stageClear[s.stage - 1];
+    const done = !!save.stageClear[s.stage];
+    b.disabled = locked;
+    b.innerHTML = `<span class="em" aria-hidden="true">${locked ? '<img src="../assets/ui-lock.png" alt="" style="width:1em;height:1em">' : s.em}</span>${s.stage + 1}. ${s.n}<small>${locked ? '앞 스테이지를 깨면 열려요' : s.sub}</small>${done ? '<span class="clear">⭐ 클리어</span>' : ''}`;
+    b.setAttribute('aria-label', `${s.stage + 1}번 ${s.n}, ${s.sub}${locked ? ', 잠김' : done ? ', 클리어함' : ''}`);
+    b.onclick = () => { Kit.sfx.tap(); RUN = { area: s, won: 0 }; startBattle(s); };
+    sbox.appendChild(b);
+  });
   const box = $('areas'); box.innerHTML = '';
   AREAS.forEach(a => {
     const b = document.createElement('button'); b.className = 'area'; b.style.background = a.col;
@@ -241,14 +301,16 @@ function goMap() {
 if (!$('soundSlot').children.length) { Kit.soundButtons($('soundSlot')); QR.button($('soundSlot'), 'gugu/'); }
 $('teamBtn').onclick = openTeam; $('dexBtn').onclick = openDex;
 $('teamBack').onclick = goMap; $('dexBack').onclick = goMap;
+$('decoBtn').onclick = () => { Kit.sfx.tap(); openDeco(); }; $('decoBack').onclick = goMap;
 
 /* ---------------- 문제 ---------------- */
 function makeQ(area) {
   let d = area.dan;
-  if (area.legend) d = R(6, 9);
+  if (area.dans) d = Kit.pick(area.dans);
+  else if (area.legend) d = R(6, 9);
   else if (d === 0) d = R(2, 9);
   const k = R(1, 9);
-  const flip = !area.legend && d === area.dan && Math.random() < .2; // 가끔 순서 바꿔서 (3×2 ↔ 2×3)
+  const flip = !area.legend && (d === area.dan || area.dans) && Math.random() < .2; // 가끔 순서 바꿔서 (3×2 ↔ 2×3)
   const a = flip ? k : d, b = flip ? d : k;
   const ans = a * b;
   const set = new Set([ans]);
@@ -265,11 +327,13 @@ function pickWild(area) {
     const left = [150, 151, 152].filter(i => !save.caught[i]);
     return { id: Kit.pick(left.length ? left : [150, 151, 152]), lv: 20 };
   }
-  if (Math.random() < .03) return { id: Kit.pick([148, 149]), lv: R(6, 10) };
   const type = Kit.pick(area.types);
   const lines = []; for (let L = 0; L < Mons.LINES; L++) if (L % 8 === type) lines.push(L);
   const L = Kit.pick(lines);
-  const hard = area.dan >= 6 || area.dan === 0;
+  // 스테이지 대장: 다 자란 몬스터
+  if (isBossFight(area)) return { id: L * 3 + 3, lv: R(8, 10) + Math.floor(area.stage / 2), boss: true };
+  if (Math.random() < .03) return { id: Kit.pick([148, 149]), lv: R(6, 10) };
+  const hard = area.dan >= 6 || area.dan === 0 || area.stage >= 3;
   const stage = hard && Math.random() < .25 ? 1 : 0;
   return { id: L * 3 + stage + 1, lv: stage ? R(5, 8) : R(1, 4) + (hard ? 2 : 0) };
 }
@@ -279,23 +343,24 @@ function startBattle(area) {
   const w = pickWild(area);
   const wm = MONS[w.id];
   const legend = !!wm.legend;
-  const wHp = legend ? 12 : 3 + wm.stage + (wm.single ? 2 : 0);
-  B = { area, me, wild: { ...w, hp: wHp, max: wHp }, myHp: 5 + me.lv, myMax: 5 + me.lv, legend,
-        mode: 'attack', q: null, busy: false, t: 0, fx: [], anim: { meLunge: 0, wildLunge: 0, meHit: 0, wildHit: 0 }, streak: 0, ballAnim: null, tries: 0 };
+  const wHp = legend ? 12 : w.boss ? 8 + area.stage : 3 + wm.stage + (wm.single ? 2 : 0);
+  B = { area, me, wild: { ...w, hp: wHp, max: wHp }, myHp: 5 + me.lv, myMax: 5 + me.lv, legend, boss: !!w.boss,
+        mode: 'attack', q: null, busy: false, t: 0, fx: [], themeP: [], anim: { meLunge: 0, wildLunge: 0, meHit: 0, wildHit: 0 }, streak: 0, ballAnim: null, tries: 0 };
   save.seen[w.id] = 1; persist();
   show('battleScr');
   resizeB();
   updateBars();
-  const intro = legend ? `⚡ 전설의 ${wm.name}(이)가 나타났다! 아주 강해요!` : `야생 ${wm.name}(이)가 나타났다!`;
+  const step = RUN ? `[${area.n} ${RUN.won + 1}/${STAGE_BATTLES}] ` : '';
+  const intro = step + (legend ? `⚡ 전설의 ${wm.name}(이)가 나타났다! 아주 강해요!` : w.boss ? `👑 스테이지 대장 ${wm.name}(이)가 나타났다!` : `야생 ${wm.name}(이)가 나타났다!`);
   msg(intro);
   Kit.sfx.pop();
-  Kit.speak(intro.replace(/[⚡()]/g, ''));
+  Kit.speak(intro.replace(/\[.*?\]\s*/, '').replace(/[⚡👑()]/g, ''));
   setTimeout(() => { if (B) nextQ(); }, 900);
 }
 function msg(t) { $('bMsg').textContent = t; }
 function updateBars() {
   const wm = MONS[B.wild.id];
-  $('wildName').textContent = (B.legend ? '👑 ' : '') + wm.name + (save.caught[B.wild.id] ? ' 🟡' : '');
+  $('wildName').textContent = (B.legend || B.boss ? '👑 ' : '') + wm.name + (save.caught[B.wild.id] ? ' 🟡' : '');
   $('wildLv').textContent = `Lv.${B.wild.lv}`;
   $('wildHp').style.width = (B.wild.hp / B.wild.max * 100) + '%';
   $('wildHp').style.background = B.wild.hp / B.wild.max < .34 ? '#ff5a5f' : '#2ec26b';
@@ -417,12 +482,117 @@ $('tableBtn').onclick = () => {
 
 function endBattle(kind) {
   const b = B; B = null;
-  if (kind === 'win' || kind === 'caught') { gainXp(2, b.me); save.balls += 1; persist(); }
+  if (kind === 'win' || kind === 'caught') { gainXp(2, b.me); save.balls += 1; save.coins += 1; persist(); }
   const after = () => {
+    if (RUN && b.area.stage != null) return stageNext(kind, b);
     if (kind === 'faint') info(`<h2>조금 지쳤어요 😴</h2><p>${monName(b.me)}이(가) 푹 쉬고 다시 힘이 났어요!</p>`, [['지도로', 'green', () => { closeInfo(); goMap(); }]]);
     else goMap();
   };
   if (pendingEvo.length) runEvo(after); else after();
+}
+
+/* ---------------- 스테이지 진행 ---------------- */
+function isBossFight(area) { return area.stage != null && RUN && RUN.area === area && RUN.won === STAGE_BATTLES - 1; }
+function stageNext(kind, b) {
+  const area = RUN.area;
+  if (kind === 'win' || kind === 'caught') {
+    RUN.won++;
+    if (RUN.won >= STAGE_BATTLES) return stageClear(area);
+    const boss = RUN.won === STAGE_BATTLES - 1;
+    info(`<h2>${area.em} ${RUN.won}/${STAGE_BATTLES} 이겼어요!</h2><p>${boss ? '👑 이제 <b>스테이지 대장</b>이 나타나요! 힘내요!' : '다음 몬스터가 다가오고 있어요...'}</p>`,
+      [['계속 싸우기!', 'green', () => { closeInfo(); startBattle(area); }], ['지도로', 'gray', () => { closeInfo(); goMap(); }]]);
+  } else {
+    const why = kind === 'faint' ? `${monName(b.me)}이(가) 지쳤어요 😴` : '도망쳤어요 🏃';
+    RUN = null;
+    info(`<h2>아쉬워요!</h2><p>${why}<br>${area.n}에 다시 도전해 봐요. 몬스터는 푹 쉬고 힘이 났어요!</p>`, [['지도로', 'green', () => { closeInfo(); goMap(); }]]);
+  }
+}
+function stageClear(area) {
+  const first = !save.stageClear[area.stage];
+  const gain = first ? 10 + area.stage * 2 : 3;
+  save.stageClear[area.stage] = 1;
+  save.coins += gain;
+  let html = `<h2>${area.em} ${area.n} 클리어! 🎉</h2><p>코인 <b>+${gain}</b>${first ? ' (처음 클리어 보너스!)' : ''}</p>`;
+  const allNow = STAGES.every(s => save.stageClear[s.stage]);
+  if (allNow && !save.allClear) {
+    save.allClear = true; save.coins += ALL_CLEAR_BONUS; save.balls += 5;
+    html = `<h2>🏆 모든 스테이지 클리어! 🏆</h2><p style="font-size:44px;margin:4px 0">🌸☀️🍁⛄🧊🌋</p><p>봄·여름·가을·겨울, 얼음, 용암까지 모두 깼어요!<br>2단·5단·6단 박사님이에요!</p><p>코인 <b>+${gain + ALL_CLEAR_BONUS}</b> · 구구볼 <b>+5</b> 🟡</p><p style="font-size:17px">코인으로 몬스터를 꾸며 봐요 🎀</p>`;
+    Kit.speak('모든 스테이지 클리어! 정말 대단해요!');
+  } else {
+    const nx = STAGES[area.stage + 1];
+    if (first && nx) html += `<p>${nx.em} <b>${nx.n}</b>가 열렸어요!</p>`;
+    Kit.speak(`${area.n} 클리어!`);
+  }
+  persist();
+  RUN = null;
+  Kit.sfx.win(); confetti();
+  info(html, [['🎀 꾸미러 가기', 'pink', () => { closeInfo(); openDeco(); }], ['지도로', 'green', () => { closeInfo(); goMap(); }]]);
+}
+function confetti() {
+  const c = document.createElement('div'); c.className = 'confetti';
+  const cols = ['#ff6b6b', '#ffd23a', '#3fd27a', '#3d9bff', '#a674ff', '#ff7ec2'];
+  for (let i = 0; i < 70; i++) { const p = document.createElement('i'); p.style.left = Math.random() * 100 + '%'; p.style.background = cols[i % 6]; p.style.animationDuration = 2 + Math.random() * 2 + 's'; p.style.animationDelay = Math.random() * .6 + 's'; c.appendChild(p); }
+  document.body.appendChild(c); setTimeout(() => c.remove(), 4800);
+}
+
+/* ---------------- 꾸미기 ---------------- */
+function openDeco() {
+  show('decoScr');
+  const me = activeMon();
+  if (!me) return title();
+  $('coinTxt2').textContent = save.coins;
+  $('decoInfo').innerHTML = `<b>${monName(me)}</b>을(를) 꾸며요! <small>(다른 몬스터는 '내 몬스터'에서 골라요)</small>`;
+  const c = $('decoCv'); Mons.drawTo(c, MONS[me.id], { mega: me.mega, acc: me.acc });
+  const grid = $('decoGrid'); grid.innerHTML = '';
+  ACCS.forEach(a => {
+    const owned = save.accs.includes(a.ic), on = (me.acc || '') === a.ic;
+    const d = document.createElement('div'); d.className = 'deco-item' + (on ? ' on' : '');
+    d.innerHTML = `<div class="ic" aria-hidden="true">${a.ic || '🚫'}</div><div>${a.n}</div>`;
+    const b = document.createElement('button');
+    b.className = 'btn small ' + (on ? 'green' : owned ? 'blue' : 'yellow');
+    b.innerHTML = on ? '하는 중' : owned ? '씌우기' : `<img class="ico" src="../assets/ui-coin.png" alt="">${a.p}`;
+    b.disabled = !owned && save.coins < a.p;
+    b.setAttribute('aria-label', `${a.n}, ${on ? '하는 중' : owned ? '씌우기' : `코인 ${a.p}개로 사기`}`);
+    b.onclick = () => {
+      if (!owned) { if (save.coins < a.p) return; save.coins -= a.p; save.accs.push(a.ic); Kit.sfx.coin(); Kit.toast(`${a.ic} ${a.n} 샀어요!`, '#ffe14d'); }
+      else Kit.sfx.tap();
+      me.acc = a.ic; persist(); openDeco();
+    };
+    d.appendChild(b); grid.appendChild(d);
+  });
+}
+
+/* ---------------- 스테이지 배경 (계절 · 얼음 · 용암) ---------------- */
+const THEME = {
+  spring: { tint: 'rgba(255,170,215,.32)', ems: ['🌸', '🌷'], fall: 1 },
+  summer: { tint: 'rgba(255,215,90,.3)', ems: ['✨', '🌻'], fall: 1, sun: true },
+  autumn: { tint: 'rgba(255,120,30,.38)', ems: ['🍁', '🍂'], fall: 1 },
+  winter: { tint: 'rgba(235,244,255,.6)', ems: ['❄️', '❄️', '☃️'], fall: 1, snow: true },
+  ice: { tint: 'rgba(120,205,255,.55)', ems: ['❄️', '💎'], fall: 1, snow: true, ice: true },
+  lava: { tint: 'rgba(70,0,0,.55)', ems: [], fall: -1, lava: true },
+};
+function drawTheme(th, w, h, dt) {
+  const T = THEME[th]; if (!T) return;
+  bg.fillStyle = T.tint; bg.fillRect(0, 0, w, h);
+  if (T.lava) { const gl = bg.createLinearGradient(0, 0, 0, h); gl.addColorStop(0, 'rgba(255,60,0,.15)'); gl.addColorStop(1, 'rgba(255,110,0,.6)'); bg.fillStyle = gl; bg.fillRect(0, 0, w, h); }
+  if (T.sun) { const r = Math.min(w, h) * .09; const gl = bg.createRadialGradient(w * .12, h * .14, r * .3, w * .12, h * .14, r * 2.4); gl.addColorStop(0, 'rgba(255,240,140,.95)'); gl.addColorStop(1, 'rgba(255,240,140,0)'); bg.fillStyle = gl; bg.fillRect(0, 0, w * .5, h * .5); bg.fillStyle = '#ffd23f'; bg.beginPath(); bg.arc(w * .12, h * .14, r, 0, 7); bg.fill(); }
+  if (T.snow || T.ice) { bg.fillStyle = T.ice ? 'rgba(200,240,255,.85)' : 'rgba(255,255,255,.85)'; bg.beginPath(); bg.ellipse(w * .5, h * 1.02, w * .75, h * .2, 0, 0, 7); bg.fill(); }
+  if (T.lava) {
+    const y0 = h * .93, t = B.t;
+    const lg = bg.createLinearGradient(0, y0 - 10, 0, h); lg.addColorStop(0, '#ffe25a'); lg.addColorStop(.3, '#ff7a1f'); lg.addColorStop(1, '#b8180c');
+    bg.beginPath(); bg.moveTo(0, h); for (let x = 0; x <= w; x += 12) bg.lineTo(x, y0 + Math.sin(x * .02 + t * 3) * 6); bg.lineTo(w, h); bg.closePath(); bg.fillStyle = lg; bg.fill();
+  }
+  // 떨어지는(또는 솟는) 꽃잎·낙엽·눈·불씨
+  const P = B.themeP;
+  while (P.length < 22) P.push({ x: Math.random(), y: Math.random(), v: .05 + Math.random() * .08, ph: Math.random() * 6, e: T.ems.length ? Kit.pick(T.ems) : null, s: .6 + Math.random() * .6 });
+  const size = Math.min(w, h) * .045;
+  P.forEach(p => {
+    p.y += p.v * dt * T.fall; p.ph += dt;
+    if (p.y > 1.05) { p.y = -.05; p.x = Math.random(); } else if (p.y < -.05) { p.y = 1.05; p.x = Math.random(); }
+    const x = (p.x + Math.sin(p.ph) * .02) * w, y = p.y * h;
+    if (p.e) { bg.font = `${size * p.s}px sans-serif`; bg.textAlign = 'center'; bg.fillText(p.e, x, y); }
+    else { bg.fillStyle = `rgba(255,${150 + (p.s * 80 | 0)},60,.9)`; bg.beginPath(); bg.arc(x, y, size * .22 * p.s, 0, 7); bg.fill(); }
+  });
 }
 
 /* ---------------- 경험치 · 진화 ---------------- */
@@ -506,6 +676,7 @@ function drawBattle(dt) {
     const sc = Math.max(w / fieldImg.naturalWidth, h / fieldImg.naturalHeight);
     bg.drawImage(fieldImg, (w - fieldImg.naturalWidth * sc) / 2, h - fieldImg.naturalHeight * sc, fieldImg.naturalWidth * sc, fieldImg.naturalHeight * sc);
   } else { bg.fillStyle = '#bfe8a8'; bg.fillRect(0, 0, w, h); }
+  if (B.area.theme) drawTheme(B.area.theme, w, h, dt);
   const size = Math.min(w * .3, h * .52);
   Object.keys(B.anim).forEach(k => { B.anim[k] = Math.max(0, B.anim[k] - dt * 2.5); });
   const lungeMe = Math.sin(B.anim.meLunge * Math.PI) * w * .12;
@@ -516,7 +687,7 @@ function drawBattle(dt) {
   bg.beginPath(); bg.ellipse(w * .74, h * .78, size * .4, size * .09, 0, 0, 7); bg.fill();
   // 내 몬스터 (오른쪽을 봄)
   bg.save(); if (B.anim.meHit > 0 && Math.floor(B.t * 20) % 2) bg.globalAlpha = .4;
-  Mons.draw(bg, MONS[B.me.id], w * .26 + lungeMe, h * .9, size * 1.05, { t: B.t, mega: B.me.mega });
+  Mons.draw(bg, MONS[B.me.id], w * .26 + lungeMe, h * .9, size * 1.05, { t: B.t, mega: B.me.mega, acc: B.me.acc });
   bg.restore();
   // 야생 몬스터 (왼쪽을 봄)
   const wm = MONS[B.wild.id];
@@ -524,7 +695,7 @@ function drawBattle(dt) {
   if (!caughtNow && !B.caught) {
     bg.save(); if (B.anim.wildHit > 0 && Math.floor(B.t * 20) % 2) bg.globalAlpha = .35;
     const shake = B.anim.wildHit * 10 * Math.sin(B.t * 60);
-    Mons.draw(bg, wm, w * .74 - lungeW + shake, h * .78, size * (B.legend ? 1.15 : .92), { flip: !wm.legend, t: B.t + 1 });
+    Mons.draw(bg, wm, w * .74 - lungeW + shake, h * .78, size * (B.legend ? 1.15 : B.boss ? 1.12 : .92), { flip: !wm.legend, t: B.t + 1, acc: B.boss ? '👑' : '' });
     bg.restore();
   }
   // 구구볼
@@ -567,7 +738,7 @@ function openTeam() {
     b.setAttribute('aria-label', `${monName(t)}, 레벨 ${t.lv}${t.uid === save.active ? ', 함께하는 중' : ''}. ${next}`);
     b.onclick = () => { save.active = t.uid; persist(); Kit.sfx.tap(); Kit.toast(`${monName(t)}, 가자!`, '#ffe14d'); openTeam(); };
     grid.appendChild(b);
-    Mons.drawTo(c, m, { mega: t.mega });
+    Mons.drawTo(c, m, { mega: t.mega, acc: t.acc });
   });
 }
 function openDex() {

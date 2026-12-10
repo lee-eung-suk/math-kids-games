@@ -145,6 +145,12 @@
       g.fillStyle = 'rgba(255,210,63,.9)'; g.fillRect(-bw * .85, cy + bh * .5, bw * 1.7, 6);
       star(g, 0, cy + bh * .5 + 3, 6, '#fff');
     }
+    // 꾸미기 소품 (머리 위)
+    if (o.acc) {
+      if (o.flip) g.scale(-1, 1);
+      g.font = '34px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+      g.fillText(o.acc, 0, topY - (mega ? 22 : 4));
+    }
     g.restore();
   }
   function star(g, x, y, r, c) { g.fillStyle = c; g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); g.fill(); }

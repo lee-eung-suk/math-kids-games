@@ -50,6 +50,17 @@
   .stars-big img { width: 64px; animation: popIn .5s cubic-bezier(.2,1.8,.4,1) backwards; }
   .stars-big img:nth-child(2) { animation-delay: .15s; width: 78px; margin-top: -12px; } .stars-big img:nth-child(3) { animation-delay: .3s; }
   .stars-big img.off { filter: grayscale(1) brightness(1.7); opacity: .4; }
+  .shop-tabs { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 8px 0; }
+  .shop-tabs .btn[aria-pressed="true"] { --img: url(../assets/btn-pink.png); }
+  .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin-top: 8px; }
+  .item { background: #fff; border-radius: 18px; padding: 8px; border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink); display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; font-size: 17px; }
+  .item.on { background: #eafff1; outline: 4px solid #2ec26b; }
+  .item.no { background: #f1eef7; }
+  .item .ic { font-size: 44px; line-height: 1.1; }
+  .item .btn { width: 100%; }
+  .egg-big { font-size: 120px; line-height: 1; display: inline-block; margin: 6px 0; }
+  .egg-big.shake { animation: shake .35s infinite; }
+  .egg-big.pop { animation: popIn .5s cubic-bezier(.2,1.8,.4,1); }
 </style>
 </head>
 <body>
@@ -80,6 +91,7 @@
       <img class="logo-img" id="logoImg" src="../assets/logo-lava.png" alt="용암 타워 탈출" onerror="this.replaceWith(Object.assign(document.createElement('h1'),{className:'logo',innerHTML:'용암 타워<br>탈출!',style:'--c2:#ff5a1f'}))">
       <img class="hero-art" src="../assets/hero-lava.png" alt="">
       <div class="menu-row">
+        <button class="btn pink" id="shopBtn">🥚 알 상점</button>
         <button class="btn yellow" id="boxBtn"><img class="ico" src="../assets/ui-gift.png" alt="">보물함</button>
         <a class="btn white" href="../index.html"><img class="ico" src="../assets/ui-home.png" alt="">처음으로</a>
         <span id="soundSlot" class="row" style="margin:0"></span>
@@ -87,7 +99,7 @@
     </div>
     <div class="panel" style="width:100%">
       <div class="ribbon">단계 고르기</div>
-      <p style="margin-top:0">수학 문제를 풀면 발판이 나타나요. 용암보다 빨리 올라가요!</p>
+      <p style="margin-top:0">수학 문제를 풀면 발판이 나타나요. 용암보다 빨리 올라가요! 🐉 불꽃 드래곤을 피하고, 점프하며 동전을 모아 <b>알 상점</b>에서 친구를 뽑아요.</p>
       <div class="stage-list" id="stageGrid"></div>
       <p style="font-size:15px;opacity:.7;margin-bottom:0">키보드: ← → 이동 · 스페이스 점프 · 엔터 인형뽑기 · 숫자 1~4 정답</p>
     </div>
@@ -101,6 +113,27 @@
     <p id="boxInfo">탑 중간의 인형뽑기에서 뽑은 보물이 모여요</p>
     <div class="box-grid" id="boxGrid"></div>
     <div class="row"><button class="btn green" id="boxClose">닫기</button></div>
+  </div>
+</div>
+
+<!-- 상점: 번 동전으로 알 사기 · 꾸미기 -->
+<div class="overlay" id="shopScr" role="dialog" aria-modal="true" aria-labelledby="shopTitle">
+  <div class="panel" style="width:min(760px,100%)">
+    <div class="ribbon" id="shopTitle">알 상점</div>
+    <p>내 동전: <img src="../assets/ui-coin.png" alt="" style="width:28px;vertical-align:middle"> <b id="shopCoin">0</b></p>
+    <div class="shop-tabs" id="shopTabs"></div>
+    <div id="shopBody"></div>
+    <div class="row"><button class="btn green" id="shopClose">닫기</button></div>
+  </div>
+</div>
+
+<!-- 알 깨기 -->
+<div class="overlay" id="eggScr" role="dialog" aria-modal="true" aria-labelledby="eggTitle">
+  <div class="panel">
+    <div class="ribbon gold" id="eggTitle">알이 흔들려요!</div>
+    <div class="egg-big" id="eggBig" aria-hidden="true">🥚</div>
+    <p id="eggMsg" aria-live="polite">톡톡... 무엇이 나올까요?</p>
+    <div class="row"><button class="btn green" id="eggOk" hidden>좋아요!</button></div>
   </div>
 </div>
 
@@ -158,6 +191,24 @@ const STAGES = [
 const SAVE_KEY = 'lava-tower-v1';
 const save = Kit.load(SAVE_KEY, { unlocked: 1, stars: [0, 0, 0, 0], coins: 10, prizes: {} });
 if (!save.prizes || typeof save.prizes !== 'object') save.prizes = {};
+if (!save.pets || typeof save.pets !== 'object') save.pets = {};      // 알에서 나온 친구들
+if (typeof save.pet !== 'string') save.pet = 'none';                  // 같이 다니는 친구
+if (!Array.isArray(save.looks)) save.looks = ['none'];                // 산 꾸미기
+if (typeof save.look !== 'string') save.look = 'none';
+
+/* 알에서 나오는 친구 (w: 나올 확률 무게) */
+const EGG_PRICE = 20;
+const PETS = [
+  { id: 'chick', n: '병아리', ic: '🐤', w: 6, r: '보통' }, { id: 'turtle', n: '용암 거북', ic: '🐢', w: 5, r: '보통' },
+  { id: 'penguin', n: '펭귄', ic: '🐧', w: 5, r: '보통' }, { id: 'fox', n: '불여우', ic: '🦊', w: 4, r: '희귀' },
+  { id: 'dino', n: '아기 공룡', ic: '🦖', w: 3, r: '희귀' }, { id: 'unicorn', n: '유니콘', ic: '🦄', w: 2, r: '영웅' },
+  { id: 'fdragon', n: '아기 불꽃 드래곤', ic: '🐲', w: 1, r: '전설' },
+];
+const RCOL = { '보통': '#7a8a9a', '희귀': '#2f8cff', '영웅': '#a64dff', '전설': '#ff7a00' };
+const LOOKS = [
+  { id: 'none', n: '기본 모습', ic: '🙂', p: 0 }, { id: 'fire', n: '불꽃 머리', ic: '🔥', p: 30 },
+  { id: 'horns', n: '드래곤 뿔', ic: '🐉', p: 35 }, { id: 'crown', n: '왕관', ic: '👑', p: 40 },
+];
 const persist = () => Kit.save(SAVE_KEY, save);
 const starImgs = (n, tot = 3, cls = '') => Array.from({ length: tot }, (_, i) => `<img src="../assets/ui-star.png" alt="" class="${i < n ? '' : 'off'} ${cls}">`).join('');
 
@@ -209,14 +260,26 @@ function buildLevel(si) {
   for (let i = 1; i < plats.length; i++) if (plats[i - 1].kind === 'quiz') plats[i].locked = true;
   const coins = [];
   plats.forEach((p, i) => { if (i > 0 && p.kind === 'stone' && Math.random() < .55) coins.push({ x: p.x + p.w / 2, y: p.y - 40, got: false }); });
-  return { plats, coins, clawIdx };
+  // 점프하는 길 위 공중 동전: 발판 사이를 뛰면서 모아요
+  for (let i = 2; i < plats.length; i++) {
+    const a = plats[i - 1], b = plats[i];
+    if (Math.random() < .7) coins.push({ x: (a.x + a.w / 2 + b.x + b.w / 2) / 2, y: (a.y + b.y) / 2 - 58, got: false, air: true });
+  }
+  // 불꽃 드래곤(적): 4층부터 몇 층마다 좌우로 날아다녀요
+  const dragons = [];
+  const every = Math.max(3, 6 - si);
+  for (let i = 4; i < st.floors - 1; i += every) {
+    if (i === clawIdx || i === clawIdx - 1) continue;
+    dragons.push({ x: Kit.rand(60, WW - 60), y: plats[i].y - 64, dir: Math.random() < .5 ? -1 : 1, sp: 60 + si * 14 + Kit.rand(0, 30), ph: Math.random() * 6, fire: 0 });
+  }
+  return { plats, coins, clawIdx, dragons };
 }
 
 function startStage(si) {
   S = {
     si, st: STAGES[si], ...buildLevel(si),
     p: { x: 90, y: -52, w: 36, h: 52, vx: 0, vy: 0, onGround: false, face: 1, coyote: 0, buf: 0, squash: 0, inv: 0 },
-    cam: -400, lava: 150, lavaDelay: 3, burns: 0, solved: 0, checkpoint: 0, time: 0, parts: [], standing: -1, embers: [],
+    cam: -400, lava: 150, lavaDelay: 3, burns: 0, solved: 0, checkpoint: 0, time: 0, parts: [], standing: -1, embers: [], pet: { x: 50, y: -80 },
     topY: -STAGES[si].floors * 92,
   };
   for (let i = 0; i < 40; i++) S.embers.push({ x: Math.random() * WW, y: Math.random() * 700, v: 20 + Math.random() * 40, r: 1 + Math.random() * 2.5 });
@@ -273,8 +336,21 @@ function update(dt) {
   S.coins.forEach(c => {
     if (!c.got && Math.abs(c.x - (p.x + p.w / 2)) < 28 && Math.abs(c.y - (p.y + p.h / 2)) < 36) {
       c.got = true; save.coins++; Kit.sfx.coin(); sparkle(c.x, c.y, '#ffd23f'); updateHud(); persist();
+      if (c.air && !p.onGround) Kit.toast('점프 동전! +1', '#ffe14d');
     }
   });
+  // 불꽃 드래곤
+  S.dragons.forEach(d => {
+    d.x += d.dir * d.sp * dt;
+    if (d.x < 46) { d.x = 46; d.dir = 1; } else if (d.x > WW - 46) { d.x = WW - 46; d.dir = -1; }
+    d.fire = Math.max(0, d.fire - dt);
+    if (d.fire <= 0 && Math.random() < dt * .5) d.fire = 1;
+    const dy = d.y + Math.sin(S.time * 2 + d.ph) * 10, hx = p.x + p.w / 2, hy = p.y + p.h / 2;
+    const fireHit = d.fire > .2 && d.fire < .9 && Math.sign(hx - d.x) === d.dir && Math.abs(hx - d.x) < 120 && Math.abs(hy - dy) < 30;
+    if (p.inv <= 0 && ((Math.abs(d.x - hx) < 40 && Math.abs(dy - hy) < 40) || fireHit)) dragonHit(d);
+  });
+  S.pet.x += (p.x + p.w / 2 - 46 * p.face - S.pet.x) * Math.min(1, dt * 4);
+  S.pet.y += (p.y + 8 + Math.sin(S.time * 4) * 6 - S.pet.y) * Math.min(1, dt * 4);
   if (S.lavaDelay > 0) S.lavaDelay -= dt; else S.lava -= S.st.lava * dt;
   if (S.lava - p.y > 560) S.lava = p.y + 560;
   if (p.inv > 0) p.inv -= dt; else if (p.y + p.h > S.lava + 8) burn();
@@ -291,6 +367,13 @@ function burn() {
   Object.assign(S.p, { x: cp.x + cp.w / 2 - S.p.w / 2, y: cp.y - S.p.h, vx: 0, vy: 0, inv: 1.5 });
   S.lava = cp.y + 260; S.lavaDelay = 1.5;
   say('용암에 닿았어요. 마지막 수학 발판에서 다시 시작해요.');
+}
+function dragonHit(d) {
+  const p = S.p;
+  S.burns++; Kit.sfx.hurt(); Kit.toast('드래곤 불꽃! 앗 뜨거!', '#ff9a5a');
+  p.vx = (p.x + p.w / 2 < d.x ? -1 : 1) * 340; p.vy = 260; p.inv = 1.4;
+  sparkle(p.x + p.w / 2, p.y + 20, '#ff7a1f');
+  say('불꽃 드래곤에 닿았어요. 드래곤이 지나갈 때를 기다렸다가 점프해요.');
 }
 function dust(x, y) { for (let i = 0; i < 6; i++) S.parts.push({ x, y, vx: Kit.rand(-90, 90), vy: Kit.rand(-160, -40), t: .4, c: '#f3e6d2', r: 4 }); }
 function sparkle(x, y, c) { for (let i = 0; i < 14; i++) S.parts.push({ x, y, vx: Kit.rand(-220, 220), vy: Kit.rand(-380, -60), t: .7, c, r: 5 }); }
@@ -375,7 +458,49 @@ function drawHero() {
   if (!p.onGround) g.rotate(Math.max(-.2, Math.min(.2, p.vy / 3000)));
   if (IMG.hero) { const hh = 72, ww = IMG.hero.width / IMG.hero.height * hh; g.drawImage(IMG.hero, -ww / 2, -hh, ww, hh); }
   else { g.fillStyle = '#d33'; g.fillRect(-14, -40, 28, 40); }
+  if (save.look !== 'none') { g.save(); g.translate(0, -68); drawLook(g, save.look, 46, S.time); g.restore(); }
   g.restore();
+}
+/* 꾸미기: 불꽃 머리 · 드래곤 뿔 · 왕관 */
+function drawLook(c, id, hw, t) {
+  if (id === 'fire') {
+    [['#ff3d1f', 1], ['#ff9a1f', .72], ['#ffe14d', .42]].forEach(([col, k]) => {
+      c.fillStyle = col; c.beginPath(); c.moveTo(-hw * .42 * k, 6);
+      for (let i = 0; i <= 4; i++) {
+        const x = -hw * .42 * k + i * hw * .21 * k, fl = Math.sin(t * 9 + i * 1.7) * hw * .06;
+        c.quadraticCurveTo(x - hw * .05 * k, -hw * .3 * k, x + fl, -hw * (.55 + (i % 2) * .2) * k + fl);
+      }
+      c.lineTo(hw * .42 * k, 6); c.closePath(); c.fill();
+    });
+  } else if (id === 'horns') {
+    c.fillStyle = '#ffe9c4'; c.strokeStyle = '#2a2150'; c.lineWidth = 2.5;
+    [-1, 1].forEach(s => { c.beginPath(); c.moveTo(s * hw * .14, 4); c.quadraticCurveTo(s * hw * .5, -hw * .1, s * hw * .42, -hw * .5); c.quadraticCurveTo(s * hw * .3, -hw * .1, s * hw * .3, 6); c.closePath(); c.fill(); c.stroke(); });
+  } else if (id === 'crown') {
+    const w = hw * .7; c.fillStyle = '#ffd23f'; c.strokeStyle = '#b07800'; c.lineWidth = 2.5; c.beginPath();
+    c.moveTo(-w / 2, 4); c.lineTo(-w / 2, -w * .45); c.lineTo(-w / 4, -w * .18); c.lineTo(0, -w * .55); c.lineTo(w / 4, -w * .18); c.lineTo(w / 2, -w * .45); c.lineTo(w / 2, 4); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#ff4d8d'; c.beginPath(); c.arc(0, -w * .1, 4, 0, 7); c.fill();
+  }
+}
+function drawDragon(d) {
+  const t = S.time, y = d.y + Math.sin(t * 2 + d.ph) * 10;
+  if (y < S.cam - 120 || y > S.cam + view.h / view.s + 120) return;
+  // 불꽃 숨
+  if (d.fire > .2 && d.fire < .9) {
+    for (let k = 0; k < 9; k++) {
+      const f = k / 8, fx = d.x + d.dir * (34 + f * 90), r = 8 + f * 14 + Math.sin(t * 30 + k) * 3;
+      g.fillStyle = `rgba(255,${200 - f * 140 | 0},40,${.9 - f * .5})`; g.beginPath(); g.arc(fx, y + Math.sin(t * 20 + k) * 4, r, 0, 7); g.fill();
+    }
+  }
+  const glow = g.createRadialGradient(d.x, y, 6, d.x, y, 56);
+  glow.addColorStop(0, 'rgba(255,120,30,.55)'); glow.addColorStop(1, 'rgba(255,80,0,0)');
+  g.fillStyle = glow; g.fillRect(d.x - 56, y - 56, 112, 112);
+  g.save(); g.translate(d.x, y); g.scale(-d.dir, 1);
+  g.font = '64px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.filter = 'hue-rotate(-110deg) saturate(1.8)'; // 초록 용 → 불꽃(빨강·주황) 용
+  g.fillText('🐉', 0, 0);
+  g.filter = 'none';
+  g.restore();
+  g.textBaseline = 'alphabetic';
 }
 function drawLava() {
   const y0 = S.lava, t = S.time;
@@ -416,6 +541,9 @@ function render(dt) {
     const sx = Math.abs(Math.cos(S.time * 3 + c.x)), y = c.y + Math.sin(S.time * 3 + c.x) * 3;
     if (IMG.coin) g.drawImage(IMG.coin, c.x - 13 * sx, y - 13, 26 * sx + .5, 26);
   });
+  S.dragons.forEach(drawDragon);
+  const pet = PETS.find(x => x.id === save.pet);
+  if (pet) { g.font = '34px sans-serif'; g.textAlign = 'center'; g.fillText(pet.ic, S.pet.x, S.pet.y); }
   drawHero();
   S.parts.forEach(o => { g.globalAlpha = Math.min(1, o.t * 2); g.fillStyle = o.c; g.beginPath(); g.arc(o.x, o.y, o.r, 0, 7); g.fill(); });
   g.globalAlpha = 1;
@@ -501,6 +629,93 @@ function openBox() {
 }
 $('boxBtn').onclick = () => { Kit.sfx.tap(); openBox(); };
 $('boxClose').onclick = () => $('boxScr').classList.remove('show');
+
+/* ---------------- 알 상점 · 꾸미기 ---------------- */
+let shopTab = 'egg';
+function openShop() { $('shopScr').classList.add('show'); renderShop(); }
+function renderShop() {
+  $('shopCoin').textContent = save.coins;
+  const tabs = $('shopTabs'); tabs.innerHTML = '';
+  [['egg', '🥚 알 사기'], ['pets', '🐾 내 친구'], ['look', '🔥 꾸미기']].forEach(([k, n]) => {
+    const b = document.createElement('button');
+    b.className = 'btn blue small'; b.textContent = n; b.setAttribute('aria-pressed', k === shopTab);
+    b.onclick = () => { shopTab = k; Kit.sfx.tap(); renderShop(); };
+    tabs.appendChild(b);
+  });
+  const body = $('shopBody'); body.innerHTML = '';
+  if (shopTab === 'egg') {
+    const got = PETS.filter(p => save.pets[p.id]).length;
+    body.innerHTML = `<div class="egg-big" aria-hidden="true">🥚</div><p>탑에서 번 동전으로 알을 사요! 알을 깨면 같이 다닐 친구가 나와요.<br><small>친구 ${PETS.length}종 중 ${got}종 모았어요 · 전설의 <b style="color:${RCOL['전설']}">아기 불꽃 드래곤</b>도 있어요!</small></p>`;
+    const b = document.createElement('button');
+    b.className = 'btn yellow'; b.innerHTML = `<img class="ico" src="../assets/ui-coin.png" alt="">${EGG_PRICE}개로 알 사기`;
+    b.disabled = save.coins < EGG_PRICE;
+    b.onclick = buyEgg;
+    const row = document.createElement('div'); row.className = 'row'; row.appendChild(b); body.appendChild(row);
+    if (save.coins < EGG_PRICE) body.insertAdjacentHTML('beforeend', `<p style="font-size:17px">동전이 ${EGG_PRICE - save.coins}개 더 필요해요. 탑에서 점프하며 모아 와요!</p>`);
+  } else if (shopTab === 'pets') {
+    body.innerHTML = '<p>눌러서 탑에 같이 데려갈 친구를 골라요</p>';
+    const grid = document.createElement('div'); grid.className = 'shop-grid';
+    [{ id: 'none', n: '혼자 가기', ic: '🚶', r: '' }, ...PETS].forEach(p => {
+      const n = p.id === 'none' ? 1 : save.pets[p.id] || 0, on = save.pet === p.id;
+      const d = document.createElement('div'); d.className = 'item' + (on ? ' on' : n ? '' : ' no');
+      d.innerHTML = `<div class="ic" aria-hidden="true" style="${n ? '' : 'filter:brightness(0) opacity(.2)'}">${p.ic}</div><div>${n ? p.n : '???'}</div>${p.r ? `<small style="color:${RCOL[p.r]}">${p.r}</small>` : ''}`;
+      if (n) {
+        const b = document.createElement('button'); b.className = 'btn small ' + (on ? 'green' : 'blue'); b.textContent = on ? '같이 가는 중' : '데려가기';
+        b.onclick = () => { save.pet = p.id; persist(); Kit.sfx.tap(); renderShop(); };
+        d.appendChild(b);
+      }
+      grid.appendChild(d);
+    });
+    body.appendChild(grid);
+  } else {
+    body.innerHTML = '<p>주인공을 꾸며요!</p>';
+    const grid = document.createElement('div'); grid.className = 'shop-grid';
+    LOOKS.forEach(it => {
+      const owned = save.looks.includes(it.id), on = save.look === it.id;
+      const d = document.createElement('div'); d.className = 'item' + (on ? ' on' : '');
+      d.innerHTML = `<div class="ic" aria-hidden="true">${it.ic}</div><div>${it.n}</div>`;
+      const b = document.createElement('button');
+      b.className = 'btn small ' + (on ? 'green' : owned ? 'blue' : 'yellow');
+      b.innerHTML = on ? '꾸미는 중' : owned ? '고르기' : `<img class="ico" src="../assets/ui-coin.png" alt="">${it.p}`;
+      b.disabled = !owned && save.coins < it.p;
+      b.onclick = () => {
+        if (!owned) { if (save.coins < it.p) return; save.coins -= it.p; save.looks.push(it.id); Kit.sfx.coin(); Kit.toast(`${it.ic} ${it.n} 샀어요!`, '#ffe14d'); }
+        else Kit.sfx.tap();
+        save.look = it.id; persist(); updateHud(); renderShop();
+      };
+      d.appendChild(b); grid.appendChild(d);
+    });
+    body.appendChild(grid);
+  }
+}
+function buyEgg() {
+  if (save.coins < EGG_PRICE) return;
+  save.coins -= EGG_PRICE; persist(); updateHud();
+  const tot = PETS.reduce((a, p) => a + p.w, 0);
+  let r = Math.random() * tot, pet = PETS[0];
+  for (const p of PETS) { if ((r -= p.w) < 0) { pet = p; break; } }
+  const isNew = !save.pets[pet.id];
+  save.pets[pet.id] = (save.pets[pet.id] || 0) + 1;
+  if (save.pet === 'none') save.pet = pet.id;
+  persist();
+  const egg = $('eggBig');
+  egg.textContent = '🥚'; egg.className = 'egg-big shake';
+  $('eggTitle').textContent = '알이 흔들려요!'; $('eggMsg').textContent = '톡톡... 무엇이 나올까요?'; $('eggOk').hidden = true;
+  $('eggScr').classList.add('show');
+  Kit.sfx.tap(); setTimeout(Kit.sfx.tap, 500); setTimeout(Kit.sfx.tap, 1000);
+  setTimeout(() => {
+    egg.textContent = pet.ic; egg.className = 'egg-big pop';
+    $('eggTitle').textContent = pet.r === '전설' ? '✨ 전설의 친구! ✨' : '짜잔!';
+    $('eggMsg').innerHTML = `<b style="color:${RCOL[pet.r]}">[${pet.r}]</b> ${pet.n}${isNew ? ' (새 친구!)' : ''}`;
+    $('eggOk').hidden = false; $('eggOk').focus();
+    Kit.sfx[pet.r === '전설' || pet.r === '영웅' ? 'win' : 'level']();
+    if (pet.r !== '보통') confetti();
+    Kit.speak(`${pet.n}이 나왔어요!`);
+  }, 1500);
+}
+$('eggOk').onclick = () => { $('eggScr').classList.remove('show'); renderShop(); };
+$('shopBtn').onclick = () => { Kit.unlockAudio(); Kit.sfx.tap(); openShop(); };
+$('shopClose').onclick = () => $('shopScr').classList.remove('show');
 
 /* ---------------- 클리어 ---------------- */
 function stageClear() {
