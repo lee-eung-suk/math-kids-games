@@ -31,8 +31,19 @@
   MONS.push({ id: 151, type: 0, name: '플레이온', legend: 'fire', img: 'leg-fire.png', stage: 2 });
   MONS.push({ id: 152, type: 4, name: '프로스티아', legend: 'ice', img: 'leg-ice.png', stage: 2 });
 
-  const LEG_IMG = {};
+  /* 드래곤 3계통 (제미나이 그림, 진화 3단계) + 전설의 드래곤 */
+  const DRAGONS = [
+    ['fire', 0, ['불꼬미', '불꽃드라', '블레이즈드래곤']],
+    ['ice', 4, ['얼음꼬미', '프로스드라', '크리스탈드래곤']],
+    ['leaf', 2, ['새싹꼬미', '잎새드라', '포레스트드래곤']],
+  ];
+  DRAGONS.forEach(([k, t, nm], li) => nm.forEach((n, s) => MONS.push({ id: MONS.length, line: 60 + li, stage: s, type: t, name: n, dragon: k, img: `drg-${k}${s + 1}.png` })));
+  MONS.push({ id: MONS.length, type: 7, name: '무지개 구구드래곤', legend: 'dragon', dragon: 'legend', img: 'drg-legend.png', stage: 2 });
+
+  const LEG_IMG = {}, IMGS = {};
   ['thunder', 'fire', 'ice'].forEach(k => { const im = new Image(); im.src = `../assets/leg-${k}.png`; LEG_IMG[k] = im; });
+  MONS.forEach(m => { if (m && m.img && !IMGS[m.img]) { const im = new Image(); im.src = `../assets/${m.img}`; IMGS[m.img] = im; } });
+  const DRG_H = [.72, .95, 1.18]; // 드래곤 단계별 키
 
   /* -------- 그리기 -------- */
   function ell(g, x, y, rx, ry, rot = 0) { g.beginPath(); g.ellipse(x, y, Math.abs(rx), Math.abs(ry), rot, 0, Math.PI * 2); }
@@ -44,13 +55,27 @@
     g.save();
     g.translate(x, y);
     if (o.flip) g.scale(-1, 1);
-    if (m.legend) {
-      const im = LEG_IMG[m.legend];
+    if (m.img) {
+      // 그림 몬스터 (전설·드래곤). 드래곤 그림은 왼쪽을 보고 있어서 한 번 더 뒤집어요
+      if (m.dragon && !m.legend) g.scale(-1, 1);
+      const im = IMGS[m.img];
       const bob = Math.sin(t * 2.5) * size * .03;
+      const h = size * (m.dragon && !m.legend ? DRG_H[m.stage] : 1.15);
+      if (o.mega) {
+        const gl = g.createRadialGradient(0, -h * .5, 10, 0, -h * .5, h * .75);
+        gl.addColorStop(0, 'rgba(255,240,120,0)'); gl.addColorStop(.6, 'rgba(255,200,60,.4)'); gl.addColorStop(1, 'rgba(255,120,200,0)');
+        g.fillStyle = gl; g.beginPath(); g.arc(0, -h * .5, h * .75, 0, 7); g.fill();
+      }
       if (im && im.complete && im.naturalWidth) {
-        const h = size * 1.15, w = im.naturalWidth / im.naturalHeight * h;
+        const w = im.naturalWidth / im.naturalHeight * h;
         g.drawImage(im, -w / 2, -h + bob, w, h);
-      } else { g.font = `${size * .8}px sans-serif`; g.textAlign = 'center'; g.fillText({ thunder: '⚡', fire: '🔥', ice: '❄️' }[m.legend], 0, -size * .2); }
+      } else { g.font = `${size * .8}px sans-serif`; g.textAlign = 'center'; g.fillText(m.dragon ? '🐉' : { thunder: '⚡', fire: '🔥', ice: '❄️' }[m.legend], 0, -size * .2); }
+      if (o.acc || o.mega) {
+        if (o.flip) g.scale(-1, 1);
+        if (m.dragon && !m.legend) g.scale(-1, 1);
+        g.font = `${size * .26}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+        g.fillText(o.acc || '👑', 0, -h * .86 + bob);
+      }
       g.restore(); return;
     }
     const ty = TYPES[m.type];
@@ -160,11 +185,12 @@
     const g = canvas.getContext('2d');
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, canvas.width, canvas.height);
-    const fit = m.legend ? .8 : .72 / [.72, .88, 1][m.stage];
+    const fit = m.legend ? .8 : m.dragon ? .8 / DRG_H[m.stage] : .72 / [.72, .88, 1][m.stage];
     draw(g, m, canvas.width / 2, canvas.height * .94, canvas.height * fit, o);
     if (o.silhouette) { g.globalCompositeOperation = 'source-in'; g.fillStyle = '#3a3350'; g.fillRect(0, 0, canvas.width, canvas.height); g.globalCompositeOperation = 'source-over'; }
   }
 
-  window.Mons = { TYPES, MONS, draw, drawTo, LINES, LEG_IMG,
+  window.Mons = { TYPES, MONS, draw, drawTo, LINES, LEG_IMG, DRAGONS,
+    dragonIds: MONS.filter(m => m && m.dragon && !m.legend).map(m => m.id),
     evolveTo(m) { return (m && !m.single && !m.legend && m.stage < 2) ? MONS[m.id + 1] : null; } };
 })();

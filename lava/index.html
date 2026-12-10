@@ -99,7 +99,7 @@
     </div>
     <div class="panel" style="width:100%">
       <div class="ribbon">단계 고르기</div>
-      <p style="margin-top:0">수학 문제를 풀면 발판이 나타나요. 용암보다 빨리 올라가요! 🐉 불꽃 드래곤을 피하고, 점프하며 동전을 모아 <b>알 상점</b>에서 친구를 뽑아요.</p>
+      <p style="margin-top:0">봄·여름·가을·겨울, 얼음나라를 지나 용암 꼭대기까지! 수학 문제를 풀면 발판이 나타나요. 용암보다 빨리 올라가요! 🐉 나라마다 다른 드래곤을 피하고, 점프하며 동전을 모아 <b>알 상점</b>에서 친구를 뽑아요.</p>
       <div class="stage-list" id="stageGrid"></div>
       <p style="font-size:15px;opacity:.7;margin-bottom:0">키보드: ← → 이동 · 스페이스 점프 · 엔터 인형뽑기 · 숫자 1~4 정답</p>
     </div>
@@ -182,14 +182,27 @@
 const $ = id => document.getElementById(id);
 const cv = $('game'), g = cv.getContext('2d');
 
+/* 스테이지마다 다른 나라: 봄 · 여름 · 가을 · 겨울 · 얼음나라 · 용암 (배경·발판·드래곤은 제미나이 그림) */
+const THEMES = {
+  spring: { bg: 'bg-spring.jpg', plat: 'plat-spring.png', drg: 'drg-leaf2.png', shade: '30,40,20', part: 'petal', dname: '새싹 드래곤' },
+  summer: { bg: 'bg-summer.jpg', plat: 'plat-summer.png', drg: 'drg-fire2.png', shade: '10,40,60', part: 'sun', dname: '불꽃 드래곤' },
+  autumn: { bg: 'bg-autumn.jpg', plat: 'plat-autumn.png', drg: 'drg-leaf2.png', shade: '50,25,5', part: 'leaf', dname: '잎새 드래곤' },
+  winter: { bg: 'bg-winter.jpg', plat: 'plat-winter.png', drg: 'drg-ice2.png', shade: '20,30,50', part: 'snow', dname: '눈보라 드래곤' },
+  ice: { bg: 'bg-ice.jpg', plat: 'plat-ice.png', drg: 'drg-ice3.png', shade: '5,25,60', part: 'crystal', dname: '크리스탈 드래곤' },
+  lava: { bg: 'bg-lava.jpg', plat: 'plat-lava.png', drg: 'drg-fire3.png', shade: '25,10,4', part: 'ember', dname: '블레이즈 드래곤' },
+};
 const STAGES = [
-  { name: '더하기 숲', sub: '10까지 더하기', floors: 14, lava: 6, kind: 'add10', w: [120, 150], n: 3, col: 'green' },
-  { name: '빼기 동굴', sub: '10까지 빼기', floors: 18, lava: 8, kind: 'sub10', w: [110, 140], n: 3, col: 'blue' },
-  { name: '섞어 계단', sub: '20까지 더하기·빼기', floors: 22, lava: 10, kind: 'mix20', w: [100, 130], n: 4, col: 'purple' },
-  { name: '큰 수 꼭대기', sub: '두 자리 수 계산', floors: 26, lava: 12, kind: 'big', w: [95, 120], n: 4, col: 'orange' },
+  { name: '🌸 봄 꽃탑', sub: '10까지 더하기', floors: 14, lava: 6, kind: 'add10', w: [120, 150], n: 3, col: 'pink', theme: 'spring' },
+  { name: '☀️ 여름 바다탑', sub: '10까지 빼기', floors: 16, lava: 7, kind: 'sub10', w: [115, 145], n: 3, col: 'blue', theme: 'summer' },
+  { name: '🍁 가을 단풍탑', sub: '20까지 더하기·빼기', floors: 18, lava: 8, kind: 'mix20', w: [110, 140], n: 4, col: 'orange', theme: 'autumn' },
+  { name: '⛄ 겨울 눈탑', sub: '20까지 섞어서 · 더 빨리!', floors: 22, lava: 10, kind: 'mix20', w: [100, 130], n: 4, col: 'purple', theme: 'winter' },
+  { name: '🧊 얼음나라', sub: '두 자리 수 계산', floors: 24, lava: 11, kind: 'big', w: [95, 125], n: 4, col: 'blue', theme: 'ice' },
+  { name: '🌋 용암 꼭대기', sub: '두 자리 수 · 최종 탈출!', floors: 28, lava: 13, kind: 'big', w: [90, 120], n: 4, col: 'red', theme: 'lava' },
 ];
 const SAVE_KEY = 'lava-tower-v1';
-const save = Kit.load(SAVE_KEY, { unlocked: 1, stars: [0, 0, 0, 0], coins: 10, prizes: {} });
+const save = Kit.load(SAVE_KEY, { unlocked: 1, stars: [0, 0, 0, 0, 0, 0], coins: 10, prizes: {} });
+if (!Array.isArray(save.stars)) save.stars = [];
+while (save.stars.length < STAGES.length) save.stars.push(0);
 if (!save.prizes || typeof save.prizes !== 'object') save.prizes = {};
 if (!save.pets || typeof save.pets !== 'object') save.pets = {};      // 알에서 나온 친구들
 if (typeof save.pet !== 'string') save.pet = 'none';                  // 같이 다니는 친구
@@ -232,6 +245,9 @@ function makeQuestion(kind) {
 const IMG = {};
 [['bg', 'bg-lava.jpg'], ['hero', 'hero-lava.png'], ['claw', 'claw.png'], ['stone', 'platL-1.png'], ['quiz', 'platL-2.png'], ['pink', 'platL-3.png'], ['door', 'platL-4.png'], ['coin', 'ui-coin.png'], ['lock', 'ui-lock.png']]
   .forEach(([k, f]) => Kit.img('../assets/' + f).then(i => IMG[k] = i));
+const TIMG = {}; // 나라별 그림 (배경·발판·드래곤)
+Object.values(THEMES).forEach(th => [th.bg, th.plat, th.drg].forEach(f => { if (!TIMG[f]) Kit.img('../assets/' + f).then(i => TIMG[f] = i); }));
+const theme = () => THEMES[S ? S.st.theme : 'lava'];
 
 const WW = 480;
 const GRAV = 2000, JUMP_V = 770, SPEED = 235;
@@ -282,7 +298,7 @@ function startStage(si) {
     cam: -400, lava: 150, lavaDelay: 3, burns: 0, solved: 0, checkpoint: 0, time: 0, parts: [], standing: -1, embers: [], pet: { x: 50, y: -80 },
     topY: -STAGES[si].floors * 92,
   };
-  for (let i = 0; i < 40; i++) S.embers.push({ x: Math.random() * WW, y: Math.random() * 700, v: 20 + Math.random() * 40, r: 1 + Math.random() * 2.5 });
+  for (let i = 0; i < 40; i++) S.embers.push({ x: Math.random() * WW, y: S.cam + Math.random() * 900, v: 20 + Math.random() * 40, r: 1 + Math.random() * 2.5, rot: Math.random() * 6, ph: Math.random() * 6 });
   hideAll();
   $('hud').hidden = $('pad').hidden = $('meter').hidden = false;
   $('stageName').textContent = `${si + 1}단계 · ${S.st.name}`;
@@ -373,7 +389,7 @@ function dragonHit(d) {
   S.burns++; Kit.sfx.hurt(); Kit.toast('드래곤 불꽃! 앗 뜨거!', '#ff9a5a');
   p.vx = (p.x + p.w / 2 < d.x ? -1 : 1) * 340; p.vy = 260; p.inv = 1.4;
   sparkle(p.x + p.w / 2, p.y + 20, '#ff7a1f');
-  say('불꽃 드래곤에 닿았어요. 드래곤이 지나갈 때를 기다렸다가 점프해요.');
+  say(`${theme().dname}에 닿았어요. 드래곤이 지나갈 때를 기다렸다가 점프해요.`);
 }
 function dust(x, y) { for (let i = 0; i < 6; i++) S.parts.push({ x, y, vx: Kit.rand(-90, 90), vy: Kit.rand(-160, -40), t: .4, c: '#f3e6d2', r: 4 }); }
 function sparkle(x, y, c) { for (let i = 0; i < 14; i++) S.parts.push({ x, y, vx: Kit.rand(-220, 220), vy: Kit.rand(-380, -60), t: .7, c, r: 5 }); }
@@ -385,16 +401,17 @@ window.addEventListener('resize', resize);
 
 function drawBg() {
   const { w, h } = view;
-  if (IMG.bg) {
-    const sc = Math.max(w / IMG.bg.width, h / IMG.bg.height) * 1.1;
-    const iw = IMG.bg.width * sc, ih = IMG.bg.height * sc;
+  const th = theme(), bgi = TIMG[th.bg] || IMG.bg;
+  if (bgi) {
+    const sc = Math.max(w / bgi.width, h / bgi.height) * 1.1;
+    const iw = bgi.width * sc, ih = bgi.height * sc;
     const drift = S ? Math.max(-ih * .04, Math.min(ih * .04, S.cam * .02 % (ih * .04))) : 0;
-    g.drawImage(IMG.bg, (w - iw) / 2, (h - ih) / 2 - drift, iw, ih);
+    g.drawImage(bgi, (w - iw) / 2, (h - ih) / 2 - drift, iw, ih);
   } else { g.fillStyle = '#4a2a1a'; g.fillRect(0, 0, w, h); }
-  // 놀이 공간: 깊은 굴뚝 느낌 그라데이션
-  const ox = view.ox, ww = WW * view.s;
+  // 놀이 공간: 깊은 굴뚝 느낌 그라데이션 (나라마다 색이 달라요)
+  const ox = view.ox, ww = WW * view.s, c = th.shade;
   const sh = g.createLinearGradient(ox, 0, ox + ww, 0);
-  sh.addColorStop(0, 'rgba(25,10,4,.72)'); sh.addColorStop(.12, 'rgba(25,10,4,.45)'); sh.addColorStop(.88, 'rgba(25,10,4,.45)'); sh.addColorStop(1, 'rgba(25,10,4,.72)');
+  sh.addColorStop(0, `rgba(${c},.7)`); sh.addColorStop(.12, `rgba(${c},.4)`); sh.addColorStop(.88, `rgba(${c},.4)`); sh.addColorStop(1, `rgba(${c},.7)`);
   g.fillStyle = sh; g.fillRect(ox, 0, ww, h);
   const lg = g.createLinearGradient(0, h * .5, 0, h); lg.addColorStop(0, 'rgba(255,90,20,0)'); lg.addColorStop(1, 'rgba(255,90,20,.25)');
   g.fillStyle = lg; g.fillRect(0, h * .5, w, h * .5);
@@ -406,22 +423,29 @@ function sprite(im, x, y, w, yOff = 6, maxH = 46) {
   g.drawImage(im, x, y - yOff, w, h);
   return true;
 }
+/** 나라별 발판: 그림 비율 그대로, 윗면이 발 닿는 곳 */
+function themePlat(x, y, w) {
+  const im = TIMG[theme().plat];
+  if (!im) return sprite(IMG.stone, x, y, w);
+  g.drawImage(im, x, y - 10, w, Math.min(w * .5, w * im.height / im.width));
+  return true;
+}
 function drawPlat(pl) {
   const t = S.time;
   if (pl.locked) {
     g.save(); g.globalAlpha = .35 + Math.sin(t * 3) * .1;
-    if (!sprite(IMG.stone, pl.x - 8, pl.y, pl.w + 16)) { g.fillStyle = '#fff'; Kit.rr(g, pl.x, pl.y, pl.w, pl.h, 10); g.fill(); }
+    if (!themePlat(pl.x - 8, pl.y, pl.w + 16)) { g.fillStyle = '#fff'; Kit.rr(g, pl.x, pl.y, pl.w, pl.h, 10); g.fill(); }
     g.restore();
     if (IMG.lock) g.drawImage(IMG.lock, pl.x + pl.w / 2 - 15, pl.y - 30 + Math.sin(t * 2) * 3, 30, 32);
     return;
   }
   if (pl.kind === 'ground') {
-    if (IMG.stone) { for (let k = 0; k < 3; k++) sprite(IMG.stone, pl.x - 14, pl.y + k * 46, pl.w + 28); }
+    if (IMG.stone) { for (let k = 2; k >= 0; k--) themePlat(pl.x - 14, pl.y + k * 56, pl.w + 28); }
     else { g.fillStyle = '#8b6b4a'; g.fillRect(pl.x, pl.y, pl.w, 300); }
     return;
   }
-  const im = { stone: IMG.stone, quiz: IMG.quiz, claw: IMG.pink, exit: IMG.stone }[pl.kind];
-  if (!sprite(im, pl.x - 8, pl.y, pl.w + 16)) {
+  const im = { quiz: IMG.quiz, claw: IMG.pink }[pl.kind];
+  if (!(im ? sprite(im, pl.x - 8, pl.y, pl.w + 16) : themePlat(pl.x - 8, pl.y, pl.w + 16))) {
     g.fillStyle = { stone: '#d9c7ad', quiz: '#ffd23f', claw: '#ff9ad1', exit: '#8ee87a' }[pl.kind];
     Kit.rr(g, pl.x, pl.y, pl.w, pl.h, 10); g.fill();
   }
@@ -488,17 +512,21 @@ function drawDragon(d) {
   if (d.fire > .2 && d.fire < .9) {
     for (let k = 0; k < 9; k++) {
       const f = k / 8, fx = d.x + d.dir * (34 + f * 90), r = 8 + f * 14 + Math.sin(t * 30 + k) * 3;
-      g.fillStyle = `rgba(255,${200 - f * 140 | 0},40,${.9 - f * .5})`; g.beginPath(); g.arc(fx, y + Math.sin(t * 20 + k) * 4, r, 0, 7); g.fill();
+      const icy = /ice|winter/.test(S.st.theme), leafy = /spring|autumn/.test(S.st.theme);
+      g.fillStyle = icy ? `rgba(${170 - f * 60 | 0},${230 - f * 40 | 0},255,${.9 - f * .5})` : leafy ? `rgba(${120 + f * 60 | 0},${220 - f * 60 | 0},80,${.9 - f * .5})` : `rgba(255,${200 - f * 140 | 0},40,${.9 - f * .5})`; g.beginPath(); g.arc(fx, y + Math.sin(t * 20 + k) * 4, r, 0, 7); g.fill();
     }
   }
   const glow = g.createRadialGradient(d.x, y, 6, d.x, y, 56);
-  glow.addColorStop(0, 'rgba(255,120,30,.55)'); glow.addColorStop(1, 'rgba(255,80,0,0)');
+  const gc = /ice|winter/.test(S.st.theme) ? '120,200,255' : /spring|autumn/.test(S.st.theme) ? '140,230,90' : '255,120,30';
+  glow.addColorStop(0, `rgba(${gc},.5)`); glow.addColorStop(1, `rgba(${gc},0)`);
   g.fillStyle = glow; g.fillRect(d.x - 56, y - 56, 112, 112);
   g.save(); g.translate(d.x, y); g.scale(-d.dir, 1);
-  g.font = '64px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.filter = 'hue-rotate(-110deg) saturate(1.8)'; // 초록 용 → 불꽃(빨강·주황) 용
-  g.fillText('🐉', 0, 0);
-  g.filter = 'none';
+  const di = TIMG[theme().drg];
+  if (di) { const hh = 84, ww = di.width / di.height * hh; g.drawImage(di, -ww / 2, -hh / 2, ww, hh); } // 제미나이 드래곤 (왼쪽을 봄)
+  else {
+    g.font = '64px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.filter = 'hue-rotate(-110deg) saturate(1.8)'; g.fillText('🐉', 0, 0); g.filter = 'none';
+  }
   g.restore();
   g.textBaseline = 'alphabetic';
 }
@@ -522,10 +550,22 @@ function drawLava() {
     g.fillStyle = `rgba(255,245,170,${1 - ph})`; g.beginPath(); g.arc(bx, y0 + 26 - ph * 22, 3 + ph * 7, 0, 7); g.fill();
   }
 }
+/* 나라별 날리는 것: 꽃잎 · 햇살 · 단풍잎 · 눈 · 얼음 결정 · 불씨 */
 function drawEmbers(dt) {
+  const kind = theme().part, up = kind === 'ember' || kind === 'sun';
+  const bot = S.cam + view.h / view.s, t = S.time;
   S.embers.forEach(e => {
-    e.y -= e.v * dt; if (e.y < S.cam - 20) { e.y = S.cam + view.h / view.s + Math.random() * 60; e.x = Math.random() * WW; }
-    g.fillStyle = `rgba(255,${150 + (e.r * 30) | 0},60,.8)`; g.beginPath(); g.arc(e.x + Math.sin(S.time * 2 + e.v) * 6, e.y, e.r, 0, 7); g.fill();
+    if (up) { e.y -= e.v * dt; if (e.y < S.cam - 20) { e.y = bot + Math.random() * 60; e.x = Math.random() * WW; } }
+    else { e.y += e.v * .8 * dt; e.rot += dt * (1 + e.r * .3); if (e.y > bot + 20) { e.y = S.cam - 20 - Math.random() * 60; e.x = Math.random() * WW; } }
+    const x = e.x + Math.sin(t * 1.6 + e.ph) * (up ? 6 : 18), y = e.y, r = e.r;
+    g.save(); g.translate(x, y); g.rotate(e.rot);
+    if (kind === 'ember') { g.fillStyle = `rgba(255,${150 + (r * 30) | 0},60,.8)`; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); }
+    else if (kind === 'petal') { g.fillStyle = 'rgba(255,170,205,.9)'; g.beginPath(); g.ellipse(0, 0, r * 2.6, r * 1.4, 0, 0, 7); g.fill(); }
+    else if (kind === 'leaf') { g.fillStyle = ['#ff7a1f', '#e8431c', '#ffb52e'][e.v % 3 | 0]; g.beginPath(); g.ellipse(0, 0, r * 3, r * 1.5, 0, 0, 7); g.fill(); g.strokeStyle = 'rgba(90,30,0,.5)'; g.lineWidth = 1; g.beginPath(); g.moveTo(-r * 3, 0); g.lineTo(r * 3, 0); g.stroke(); }
+    else if (kind === 'snow') { g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.arc(0, 0, r * 1.4, 0, 7); g.fill(); }
+    else if (kind === 'crystal') { g.strokeStyle = 'rgba(200,240,255,.95)'; g.lineWidth = 1.6; for (let k = 0; k < 3; k++) { g.rotate(Math.PI / 3); g.beginPath(); g.moveTo(-r * 2.4, 0); g.lineTo(r * 2.4, 0); g.stroke(); } }
+    else { g.fillStyle = `rgba(255,250,${180 + (r * 20) | 0},${.5 + .4 * Math.sin(t * 4 + e.ph)})`; g.beginPath(); g.arc(0, 0, r * 1.2, 0, 7); g.fill(); }
+    g.restore();
   });
 }
 function render(dt) {
