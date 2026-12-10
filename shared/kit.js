@@ -159,13 +159,16 @@
   };
 
   /* 소리·음성 켜고 끄기 버튼 */
+  const ASSET = ((document.currentScript && document.currentScript.src) || '').replace(/shared\/kit\.js.*$/, 'assets/');
   Kit.soundButtons = (container) => {
     const s = document.createElement('button');
     const v = document.createElement('button');
     s.className = v.className = 'btn white small icon-btn';
     const draw = () => {
-      s.textContent = settings.sound ? '🔊' : '🔇'; s.setAttribute('aria-label', settings.sound ? '효과음 끄기' : '효과음 켜기');
-      v.textContent = settings.voice ? '🗣️' : '🤐'; v.setAttribute('aria-label', settings.voice ? '읽어주기 끄기' : '읽어주기 켜기');
+      s.innerHTML = `<img class="ico" src="${ASSET}ui-speaker.png" alt="" style="${settings.sound ? '' : 'filter:grayscale(1);opacity:.45'}">효과음`;
+      s.setAttribute('aria-label', settings.sound ? '효과음 끄기' : '효과음 켜기'); s.setAttribute('aria-pressed', settings.sound);
+      v.innerHTML = `<span style="font-size:22px;${settings.voice ? '' : 'opacity:.4'}">💬</span>읽기`;
+      v.setAttribute('aria-label', settings.voice ? '읽어주기 끄기' : '읽어주기 켜기'); v.setAttribute('aria-pressed', settings.voice);
     };
     s.onclick = () => { settings.sound = !settings.sound; Kit.save('kit-settings', settings); draw(); };
     v.onclick = () => { settings.voice = !settings.voice; Kit.save('kit-settings', settings); draw(); if (!settings.voice) try { speechSynthesis.cancel(); } catch (e) { } };

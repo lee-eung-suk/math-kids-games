@@ -11,94 +11,114 @@
   #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
   .hud { position: fixed; top: 0; left: 0; right: 0; display: flex; gap: 8px; align-items: center; padding: 10px; padding-top: max(10px, env(safe-area-inset-top)); z-index: 10; pointer-events: none; }
   .hud > * { pointer-events: auto; }
-  .chip { background: rgba(255,255,255,.92); border-radius: 16px; padding: 6px 14px; font-size: clamp(18px, 2.6vw, 24px); box-shadow: 0 4px 0 rgba(0,0,0,.25); white-space: nowrap; }
   .grow { flex: 1; }
-  .meter { position: fixed; right: 12px; top: 80px; bottom: 150px; width: 22px; background: rgba(255,255,255,.35); border-radius: 12px; z-index: 10; border: 3px solid #fff; overflow: hidden; }
-  .meter i { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(#7cf, #2f8cff); border-radius: 8px; }
-  .meter b { position: absolute; left: -3px; right: -3px; height: 6px; background: #ff5a1f; }
-  .pad { position: fixed; bottom: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: flex-end; padding: 14px; padding-bottom: max(14px, env(safe-area-inset-bottom)); z-index: 10; pointer-events: none; }
-  .pad .btn { pointer-events: auto; width: clamp(72px, 14vw, 104px); height: clamp(72px, 14vw, 104px); font-size: clamp(30px, 6vw, 46px); border-radius: 50%; padding: 0; opacity: .92; }
+  .stage-chip { background: linear-gradient(#ffb14a, #ff7a1f); color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.25); }
+  .meter { position: fixed; right: 14px; top: 84px; bottom: 160px; width: 26px; background: rgba(42,33,80,.55); border-radius: 14px; z-index: 10; border: 3.5px solid var(--ink); box-shadow: 0 4px 0 var(--ink), inset 0 0 0 3px rgba(255,255,255,.35); overflow: visible; }
+  .meter i { position: absolute; left: 3px; right: 3px; bottom: 3px; background: linear-gradient(#9ff, #2f8cff); border-radius: 9px; }
+  .meter b { position: absolute; left: -6px; right: -6px; height: 8px; background: #ff5a1f; border: 2px solid var(--ink); border-radius: 4px; }
+  .meter img { position: absolute; left: 50%; top: -30px; width: 34px; transform: translateX(-50%); }
+  .pad { position: fixed; bottom: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: flex-end; padding: 14px; padding-bottom: max(16px, env(safe-area-inset-bottom)); z-index: 10; pointer-events: none; }
+  .pad .btn { pointer-events: auto; width: clamp(74px, 15vw, 108px); font-size: clamp(30px, 6vw, 44px); }
   .pad .lr { display: flex; gap: 14px; }
-  #actBtn { position: fixed; left: 50%; bottom: 120px; transform: translateX(-50%); z-index: 11; display: none; }
-  #actBtn.show { display: block; animation: popIn .25s; }
-  .title-screen { background: url(../assets/bg-lava.jpg) center/cover, linear-gradient(#ffb36b, #ff5a1f); }
-  .stage-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 14px; }
-  .stage-grid .btn { min-height: 92px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
-  .stage-grid .btn small { font-size: 16px; opacity: .95; }
-  .shelf { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; font-size: 34px; min-height: 44px; background: #ffe9c7; border-radius: 16px; padding: 8px; margin-top: 10px; }
-  .shelf span { position: relative; }
-  .shelf sup { font-size: 14px; position: absolute; right: -6px; top: -4px; background: #ff5a5f; color: #fff; border-radius: 10px; padding: 0 5px; }
-  #clawCanvas { width: 100%; height: min(42vh, 380px); display: block; border-radius: 18px; background: #bfe9ff; }
-  .big-title { font-size: clamp(36px, 7vw, 64px); color: #ff5a1f; text-shadow: 0 4px 0 #ffd23f, 0 7px 0 #2b2340; }
-  .stars { font-size: 48px; letter-spacing: 4px; }
+  .pad .jump { width: clamp(88px, 18vw, 124px); font-family: 'Black Han Sans','Jua'; font-size: clamp(22px, 4.4vw, 30px); }
+  #actBtn { position: fixed; left: 50%; bottom: 130px; transform: translateX(-50%); z-index: 11; display: none; }
+  #actBtn.show { display: inline-flex; animation: popIn .25s, bob 1.2s ease-in-out .25s infinite; }
+  .title-screen { background: linear-gradient(rgba(40,10,0,.15), rgba(40,10,0,.55)), url(../assets/bg-lava.jpg) center/cover; overflow: auto; align-items: flex-start; }
+  .title-wrap { width: min(980px, 100%); margin: auto; display: grid; grid-template-columns: 1fr 1.1fr; gap: 18px; align-items: center; padding: 10px; }
+  @media (max-width: 760px) { .title-wrap { grid-template-columns: 1fr; } .hero-art { max-height: 26vh; } }
+  @media (max-width: 420px) { .stage-card { grid-template-columns: 50px 1fr auto; gap: 8px; padding: 8px 10px; } .stage-card .num { font-size: 30px; line-height: 48px; } .stage-card .st img { width: 18px; height: 18px; } }
+  .hero-side { text-align: center; }
+  .logo-img { width: min(460px, 100%); display: block; margin: 0 auto -6px; filter: drop-shadow(0 8px 0 rgba(42,33,80,.5)); animation: bob 2.4s ease-in-out infinite; }
+  .hero-art { height: min(42vh, 360px); filter: drop-shadow(0 14px 10px rgba(0,0,0,.45)); animation: bob 1.8s ease-in-out infinite; }
+  .stage-list { display: grid; gap: 12px; }
+  .stage-card { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 12px; text-align: left; padding: 10px 16px; min-height: 84px; justify-content: stretch; }
+  .stage-card .num { font-family: 'Black Han Sans','Jua'; font-size: 40px; background: rgba(255,255,255,.3); border-radius: 16px; text-align: center; line-height: 60px; border: 3px solid rgba(42,33,80,.35); }
+  .stage-card b { display: block; font-size: clamp(22px, 3vw, 28px); font-weight: normal; }
+  .stage-card small { font-size: 16px; opacity: .95; }
+  .stage-card .st { display: flex; gap: 2px; }
+  .stage-card .st img { width: 26px; height: 26px; }
+  .stage-card .st img.off { filter: grayscale(1) brightness(1.6); opacity: .45; }
+  .menu-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+  .box-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; margin-top: 10px; }
+  .slot { background: #fff; border: 3px solid var(--ink); border-radius: 18px; padding: 6px; box-shadow: 0 4px 0 var(--ink); position: relative; }
+  .slot img { width: 100%; aspect-ratio: 1; object-fit: contain; }
+  .slot.no img { filter: brightness(0) opacity(.18); }
+  .slot .nm { font-size: 14px; line-height: 1.15; min-height: 2.3em; }
+  .slot .cnt { position: absolute; top: -8px; right: -8px; background: #ff5a7a; color: #fff; border: 2.5px solid var(--ink); border-radius: 999px; font-size: 15px; padding: 0 8px; }
+  .slot .rb { position: absolute; top: 6px; left: 6px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--ink); }
+  .stars-big { display: flex; justify-content: center; gap: 8px; margin: 6px 0; }
+  .stars-big img { width: 64px; animation: popIn .5s cubic-bezier(.2,1.8,.4,1) backwards; }
+  .stars-big img:nth-child(2) { animation-delay: .15s; width: 78px; margin-top: -12px; } .stars-big img:nth-child(3) { animation-delay: .3s; }
+  .stars-big img.off { filter: grayscale(1) brightness(1.7); opacity: .4; }
 </style>
 </head>
 <body>
 <canvas id="game" aria-label="용암 타워 게임 화면"></canvas>
 
 <div class="hud" id="hud" hidden>
-  <button class="btn white small icon-btn" id="pauseBtn" aria-label="잠깐 멈추기">⏸️</button>
-  <div class="chip" id="stageName">1단계</div>
+  <button class="btn white small icon-btn" id="pauseBtn" aria-label="잠깐 멈추기"><svg width="20" height="22" viewBox="0 0 20 22" aria-hidden="true"><rect x="2" y="2" width="6" height="18" rx="2" fill="#2a2150"/><rect x="12" y="2" width="6" height="18" rx="2" fill="#2a2150"/></svg></button>
+  <div class="chip plain stage-chip" id="stageName">1단계</div>
   <div class="grow"></div>
-  <div class="chip" aria-label="동전"><span aria-hidden="true">🪙</span> <span id="coinTxt">0</span></div>
-  <div class="chip" aria-label="모은 인형"><span aria-hidden="true">🧸</span> <span id="dollTxt">0</span></div>
+  <div class="chip" aria-label="동전"><img class="ico" src="../assets/ui-coin.png" alt=""><span id="coinTxt">0</span></div>
+  <div class="chip" aria-label="모은 보물"><img class="ico" src="../assets/ui-gift.png" alt=""><span id="dollTxt">0</span></div>
 </div>
-<div class="meter" id="meter" hidden aria-hidden="true"><i id="meterFill"></i><b id="meterLava"></b></div>
+<div class="meter" id="meter" hidden aria-hidden="true"><img src="../assets/platL-4.png" alt=""><i id="meterFill"></i><b id="meterLava"></b></div>
 <div class="pad" id="pad" hidden>
   <div class="lr">
-    <button class="btn blue" id="leftBtn" aria-label="왼쪽으로">◀</button>
-    <button class="btn blue" id="rightBtn" aria-label="오른쪽으로">▶</button>
+    <button class="btn blue round" id="leftBtn" aria-label="왼쪽으로">◀</button>
+    <button class="btn blue round" id="rightBtn" aria-label="오른쪽으로">▶</button>
   </div>
-  <button class="btn green" id="jumpBtn" aria-label="점프">⤒</button>
+  <button class="btn green round jump" id="jumpBtn" aria-label="점프">점프</button>
 </div>
-<button class="btn purple" id="actBtn">🎮 인형뽑기 하기!</button>
+<button class="btn pink" id="actBtn"><img class="ico" src="../assets/prizeA-6.png" alt="">인형뽑기 하기!</button>
 <div class="sr-only" aria-live="polite" id="live"></div>
 
 <!-- 시작 화면 -->
 <div class="overlay show title-screen" id="titleScr">
-  <div class="panel">
-    <h1 class="big-title">용암 타워 탈출!</h1>
-    <p>수학 문제를 풀면 발판이 나타나요.<br>용암이 올라오기 전에 꼭대기 탈출구까지 가요! 🔥</p>
-    <div class="stage-grid" id="stageGrid"></div>
-    <p style="margin-top:14px">내 인형 선반</p>
-    <div class="shelf" id="shelf" aria-label="모은 인형 목록"></div>
-    <div class="row">
-      <a class="btn white small" href="../index.html">🏠 처음으로</a>
-      <span id="soundSlot" class="row" style="margin:0"></span>
+  <div class="title-wrap">
+    <div class="hero-side">
+      <img class="logo-img" id="logoImg" src="../assets/logo-lava.png" alt="용암 타워 탈출" onerror="this.replaceWith(Object.assign(document.createElement('h1'),{className:'logo',innerHTML:'용암 타워<br>탈출!',style:'--c2:#ff5a1f'}))">
+      <img class="hero-art" src="../assets/hero-lava.png" alt="">
+      <div class="menu-row">
+        <button class="btn yellow" id="boxBtn"><img class="ico" src="../assets/ui-gift.png" alt="">보물함</button>
+        <a class="btn white" href="../index.html"><img class="ico" src="../assets/ui-home.png" alt="">처음으로</a>
+        <span id="soundSlot" class="row" style="margin:0"></span>
+      </div>
     </div>
-    <p style="font-size:16px;opacity:.75">키보드: ← → 이동, 스페이스 점프, 엔터 인형뽑기, 숫자 1~4 정답</p>
+    <div class="panel" style="width:100%">
+      <div class="ribbon">단계 고르기</div>
+      <p style="margin-top:0">수학 문제를 풀면 발판이 나타나요. 용암보다 빨리 올라가요!</p>
+      <div class="stage-list" id="stageGrid"></div>
+      <p style="font-size:15px;opacity:.7;margin-bottom:0">키보드: ← → 이동 · 스페이스 점프 · 엔터 인형뽑기 · 숫자 1~4 정답</p>
+    </div>
+  </div>
+</div>
+
+<!-- 보물함 -->
+<div class="overlay" id="boxScr" role="dialog" aria-modal="true" aria-labelledby="boxTitle">
+  <div class="panel" style="width:min(760px,100%)">
+    <div class="ribbon" id="boxTitle">나의 보물함</div>
+    <p id="boxInfo">탑 중간의 인형뽑기에서 뽑은 보물이 모여요</p>
+    <div class="box-grid" id="boxGrid"></div>
+    <div class="row"><button class="btn green" id="boxClose">닫기</button></div>
   </div>
 </div>
 
 <!-- 수학 문 -->
 <div class="overlay" id="quizScr" role="dialog" aria-modal="true" aria-labelledby="quizQ">
   <div class="panel" id="quizPanel">
-    <p id="quizMsg">수학 문을 열어요! 🔑</p>
+    <div class="ribbon" id="quizMsg" style="background:linear-gradient(#ffd23a,#f2a100);color:#4a2a00;text-shadow:none">수학 문을 열어요!</div>
     <div class="question" id="quizQ">3 + 4 = ?</div>
-    <button class="btn white small" id="readBtn" aria-label="문제 읽어주기">🔊 읽어줘</button>
+    <button class="btn white small" id="readBtn" aria-label="문제 읽어주기"><img class="ico" src="../assets/ui-speaker.png" alt="">읽어줘</button>
     <div class="hint" id="quizHint"></div>
     <div class="choices" id="quizChoices"></div>
-  </div>
-</div>
-
-<!-- 인형뽑기 -->
-<div class="overlay" id="clawScr" role="dialog" aria-modal="true" aria-labelledby="clawTitle">
-  <div class="panel">
-    <h2 id="clawTitle">🧸 인형뽑기 🧸</h2>
-    <p>한 번에 <b>🪙 5</b>개 · 집게가 인형 위에 올 때 누르세요!</p>
-    <canvas id="clawCanvas"></canvas>
-    <p id="clawMsg" aria-live="polite">내 동전: 🪙 0</p>
-    <div class="row">
-      <button class="btn yellow" id="clawGo">⬇️ 뽑기!</button>
-      <button class="btn gray" id="clawExit">그만하기</button>
-    </div>
   </div>
 </div>
 
 <!-- 멈춤 -->
 <div class="overlay" id="pauseScr" role="dialog" aria-modal="true">
   <div class="panel">
-    <h2>잠깐 쉬어요 ☕</h2>
+    <div class="ribbon">잠깐 쉬어요</div>
     <div class="row">
       <button class="btn green" id="resumeBtn">계속하기</button>
       <button class="btn blue" id="restartBtn">처음부터</button>
@@ -110,8 +130,8 @@
 <!-- 탈출 성공 -->
 <div class="overlay" id="clearScr" role="dialog" aria-modal="true">
   <div class="panel">
-    <h2>탈출 성공! 🎉</h2>
-    <div class="stars" id="clearStars">⭐⭐⭐</div>
+    <div class="ribbon" style="background:linear-gradient(#5fe08f,#1fa65a)">탈출 성공!</div>
+    <div class="stars-big" id="clearStars"></div>
     <p id="clearInfo"></p>
     <div class="row">
       <button class="btn green" id="nextBtn">다음 단계 ▶</button>
@@ -121,28 +141,25 @@
 </div>
 
 <script src="../shared/kit.js"></script>
+<script src="claw.js"></script>
 <script>
 (function () {
 'use strict';
 const $ = id => document.getElementById(id);
 const cv = $('game'), g = cv.getContext('2d');
 
-/* ---------------- 단계 정보 ---------------- */
 const STAGES = [
-  { name: '1단계 · 더하기 숲', sub: '10까지 더하기', floors: 14, lava: 6, kind: 'add10', w: [120, 150], n: 3 },
-  { name: '2단계 · 빼기 동굴', sub: '10까지 빼기', floors: 18, lava: 8, kind: 'sub10', w: [110, 140], n: 3 },
-  { name: '3단계 · 섞어 계단', sub: '20까지 더하기·빼기', floors: 22, lava: 10, kind: 'mix20', w: [100, 130], n: 4 },
-  { name: '4단계 · 큰 수 꼭대기', sub: '두 자리 수 계산', floors: 26, lava: 12, kind: 'big', w: [95, 120], n: 4 },
-];
-const DOLLS = [
-  { e: '🧸', n: '곰돌이', w: 20 }, { e: '🐰', n: '토끼', w: 18 }, { e: '🐱', n: '고양이', w: 18 },
-  { e: '🐶', n: '강아지', w: 16 }, { e: '🐼', n: '판다', w: 10 }, { e: '🦊', n: '여우', w: 8 },
-  { e: '🐧', n: '펭귄', w: 8 }, { e: '🐸', n: '개구리', w: 8 }, { e: '🦄', n: '유니콘(희귀)', w: 3 }, { e: '🐲', n: '아기용(희귀)', w: 2 },
+  { name: '더하기 숲', sub: '10까지 더하기', floors: 14, lava: 6, kind: 'add10', w: [120, 150], n: 3, col: 'green' },
+  { name: '빼기 동굴', sub: '10까지 빼기', floors: 18, lava: 8, kind: 'sub10', w: [110, 140], n: 3, col: 'blue' },
+  { name: '섞어 계단', sub: '20까지 더하기·빼기', floors: 22, lava: 10, kind: 'mix20', w: [100, 130], n: 4, col: 'purple' },
+  { name: '큰 수 꼭대기', sub: '두 자리 수 계산', floors: 26, lava: 12, kind: 'big', w: [95, 120], n: 4, col: 'orange' },
 ];
 const SAVE_KEY = 'lava-tower-v1';
-const save = Kit.load(SAVE_KEY, { unlocked: 1, stars: [0, 0, 0, 0], coins: 10, dolls: {} });
+const save = Kit.load(SAVE_KEY, { unlocked: 1, stars: [0, 0, 0, 0], coins: 10, prizes: {} });
+if (!save.prizes || typeof save.prizes !== 'object') save.prizes = {};
+const persist = () => Kit.save(SAVE_KEY, save);
+const starImgs = (n, tot = 3, cls = '') => Array.from({ length: tot }, (_, i) => `<img src="../assets/ui-star.png" alt="" class="${i < n ? '' : 'off'} ${cls}">`).join('');
 
-/* ---------------- 문제 만들기 ---------------- */
 function makeQuestion(kind) {
   const R = Kit.rand;
   let a, b, op;
@@ -159,25 +176,20 @@ function makeQuestion(kind) {
   return { a, b, op, ans, text: `${a} ${op} ${b} = ?` };
 }
 
-/* ---------------- 그림 불러오기 ---------------- */
+/* ---------------- 그림 ---------------- */
 const IMG = {};
-Promise.all([
-  Kit.img('../assets/bg-lava.jpg').then(i => IMG.bg = i),
-  Kit.img('../assets/hero-lava.png').then(i => IMG.hero = i),
-  Kit.img('../assets/claw.png').then(i => IMG.claw = i),
-]);
+[['bg', 'bg-lava.jpg'], ['hero', 'hero-lava.png'], ['claw', 'claw.png'], ['stone', 'platL-1.png'], ['quiz', 'platL-2.png'], ['pink', 'platL-3.png'], ['door', 'platL-4.png'], ['coin', 'ui-coin.png'], ['lock', 'ui-lock.png']]
+  .forEach(([k, f]) => Kit.img('../assets/' + f).then(i => IMG[k] = i));
 
-/* ---------------- 게임 상태 ---------------- */
-const WW = 480;                 // 탑 안쪽 너비(게임 단위)
+const WW = 480;
 const GRAV = 2000, JUMP_V = 770, SPEED = 235;
-let S = null;                   // 현재 판
-let mode = 'title';             // title | play | quiz | claw | pause | clear
+let S = null;
+let mode = 'title';
 const keys = { l: false, r: false, j: false };
 
 function buildLevel(si) {
   const st = STAGES[si];
-  const plats = [];
-  plats.push({ x: 0, y: 0, w: 230, h: 40, kind: 'ground' });
+  const plats = [{ x: 0, y: 0, w: 230, h: 40, kind: 'ground' }];
   let cx = 115;
   const clawIdx = Math.round(st.floors / 2);
   for (let i = 1; i <= st.floors; i++) {
@@ -187,65 +199,55 @@ function buildLevel(si) {
     if (i === clawIdx) { kind = 'claw'; w = 220; }
     else if (i === st.floors) { kind = 'exit'; w = 240; }
     else if (i % 4 === 2) kind = 'quiz';
-    // 가로로 너무 멀지 않게 (아이도 뛸 수 있는 거리)
     let nx;
     do { nx = cx + (Math.random() < .5 ? -1 : 1) * Kit.rand(70, 150); } while (nx < 70 || nx > WW - 70);
     if (kind === 'claw' || kind === 'exit') nx = Math.min(WW - w / 2 - 10, Math.max(w / 2 + 10, nx));
     cx = nx;
-    plats.push({ x: cx - w / 2, y, w, h: 22, kind, locked: false, solved: false });
+    plats.push({ x: cx - w / 2, y, w, h: 22, kind, locked: false, solved: false, wob: Math.random() * 6 });
   }
-  // 수학 발판 바로 다음 발판은 문제를 풀어야 나타남
   for (let i = 1; i < plats.length; i++) if (plats[i - 1].kind === 'quiz') plats[i].locked = true;
-  // 동전
   const coins = [];
   plats.forEach((p, i) => { if (i > 0 && p.kind === 'stone' && Math.random() < .55) coins.push({ x: p.x + p.w / 2, y: p.y - 40, got: false }); });
   return { plats, coins, clawIdx };
 }
 
 function startStage(si) {
-  const L = buildLevel(si);
   S = {
-    si, st: STAGES[si], ...L,
+    si, st: STAGES[si], ...buildLevel(si),
     p: { x: 90, y: -52, w: 36, h: 52, vx: 0, vy: 0, onGround: false, face: 1, coyote: 0, buf: 0, squash: 0, inv: 0 },
-    cam: -400, lava: 150, lavaDelay: 3, burns: 0, solved: 0, checkpoint: 0, time: 0, parts: [], standing: -1,
+    cam: -400, lava: 150, lavaDelay: 3, burns: 0, solved: 0, checkpoint: 0, time: 0, parts: [], standing: -1, embers: [],
     topY: -STAGES[si].floors * 92,
   };
+  for (let i = 0; i < 40; i++) S.embers.push({ x: Math.random() * WW, y: Math.random() * 700, v: 20 + Math.random() * 40, r: 1 + Math.random() * 2.5 });
   hideAll();
   $('hud').hidden = $('pad').hidden = $('meter').hidden = false;
-  $('stageName').textContent = S.st.name;
+  $('stageName').textContent = `${si + 1}단계 · ${S.st.name}`;
   mode = 'play';
   updateHud();
+  Kit.toast(`${si + 1}단계 시작!`, '#ffd23a');
   say(`${S.st.name} 시작! 수학 발판에 올라가면 문제가 나와요.`);
 }
-
-function hideAll() { document.querySelectorAll('.overlay').forEach(o => o.classList.remove('show')); $('actBtn').classList.remove('show'); }
+function hideAll() { document.querySelectorAll('.overlay:not(.claw-overlay)').forEach(o => o.classList.remove('show')); $('actBtn').classList.remove('show'); }
 function say(t) { $('live').textContent = t; }
-function updateHud() {
-  $('coinTxt').textContent = save.coins;
-  $('dollTxt').textContent = Object.values(save.dolls).reduce((a, b) => a + b, 0);
-}
+function prizeCount() { return Object.values(save.prizes).reduce((a, b) => a + b, 0); }
+function updateHud() { $('coinTxt').textContent = save.coins; $('dollTxt').textContent = prizeCount(); }
 
 /* ---------------- 물리 ---------------- */
 function update(dt) {
   const p = S.p;
   S.time += dt;
-  // 좌우
   const dir = (keys.r ? 1 : 0) - (keys.l ? 1 : 0);
-  const target = dir * SPEED;
-  p.vx += (target - p.vx) * Math.min(1, dt * (p.onGround ? 18 : 9));
+  p.vx += (dir * SPEED - p.vx) * Math.min(1, dt * (p.onGround ? 18 : 9));
   if (dir) p.face = dir;
-  // 점프 (조금 늦게 눌러도, 조금 일찍 눌러도 되게)
   p.coyote = p.onGround ? .12 : Math.max(0, p.coyote - dt);
   p.buf = Math.max(0, p.buf - dt);
   if (p.buf > 0 && p.coyote > 0) { p.vy = -JUMP_V; p.coyote = 0; p.buf = 0; p.onGround = false; Kit.sfx.jump(); p.squash = -.25; }
-  if (!keys.j && p.vy < -300) p.vy += GRAV * dt * 1.2; // 짧게 누르면 낮게
+  if (!keys.j && p.vy < -300) p.vy += GRAV * dt * 1.2;
   p.vy = Math.min(p.vy + GRAV * dt, 1100);
-
   const prevBottom = p.y + p.h;
   p.x += p.vx * dt; p.y += p.vy * dt;
   if (p.x < 4) { p.x = 4; p.vx = 0; }
   if (p.x + p.w > WW - 4) { p.x = WW - 4 - p.w; p.vx = 0; }
-
   const wasGround = p.onGround;
   p.onGround = false; S.standing = -1;
   if (p.vy >= 0) {
@@ -260,195 +262,158 @@ function update(dt) {
     }
   }
   p.squash *= Math.pow(.001, dt);
-
-  // 발판 이벤트
   if (S.standing >= 0) {
     const pl = S.plats[S.standing];
     if (pl.kind === 'quiz' && !pl.solved && mode === 'play') openQuiz(S.standing);
-    if (pl.kind === 'exit') {
-      const door = pl.x + pl.w / 2;
-      if (Math.abs(p.x + p.w / 2 - door) < 34) return stageClear();
-    }
+    if (pl.kind === 'exit' && Math.abs(p.x + p.w / 2 - (pl.x + pl.w / 2)) < 34) return stageClear();
     if (pl.kind === 'quiz' && pl.solved) S.checkpoint = S.standing;
   }
   $('actBtn').classList.toggle('show', S.standing === S.clawIdx && mode === 'play');
-
-  // 동전
   S.coins.forEach(c => {
-    if (!c.got && Math.abs(c.x - (p.x + p.w / 2)) < 26 && Math.abs(c.y - (p.y + p.h / 2)) < 34) {
-      c.got = true; save.coins++; Kit.sfx.coin(); sparkle(c.x, c.y, '#ffd23f'); updateHud(); Kit.save(SAVE_KEY, save);
+    if (!c.got && Math.abs(c.x - (p.x + p.w / 2)) < 28 && Math.abs(c.y - (p.y + p.h / 2)) < 36) {
+      c.got = true; save.coins++; Kit.sfx.coin(); sparkle(c.x, c.y, '#ffd23f'); updateHud(); persist();
     }
   });
-
-  // 용암
-  if (S.lavaDelay > 0) S.lavaDelay -= dt;
-  else S.lava -= S.st.lava * dt;
-  if (S.lava - p.y > 560) S.lava = p.y + 560;  // 너무 멀면 따라옴
-  if (p.inv > 0) p.inv -= dt;
-  else if (p.y + p.h > S.lava + 8) burn();
-
-  // 카메라
+  if (S.lavaDelay > 0) S.lavaDelay -= dt; else S.lava -= S.st.lava * dt;
+  if (S.lava - p.y > 560) S.lava = p.y + 560;
+  if (p.inv > 0) p.inv -= dt; else if (p.y + p.h > S.lava + 8) burn();
   const viewH = view.h / view.s;
-  const want = p.y - viewH * .58;
-  S.cam += (want - S.cam) * Math.min(1, dt * 5);
-
-  // 파티클
+  S.cam += (p.y - viewH * .58 - S.cam) * Math.min(1, dt * 5);
   S.parts = S.parts.filter(o => (o.t -= dt) > 0);
   S.parts.forEach(o => { o.x += o.vx * dt; o.y += o.vy * dt; o.vy += 600 * dt; });
-
-  // 높이 미터
-  const prog = Math.max(0, Math.min(1, -p.y / -S.topY));
-  $('meterFill').style.height = (prog * 100) + '%';
-  const lprog = Math.max(0, Math.min(1, -S.lava / -S.topY));
-  $('meterLava').style.bottom = (lprog * 100) + '%';
+  $('meterFill').style.height = `calc(${Math.max(0, Math.min(1, p.y / S.topY)) * 100}% - 6px)`;
+  $('meterLava').style.bottom = (Math.max(0, Math.min(1, S.lava / S.topY)) * 100) + '%';
 }
-
 function burn() {
-  S.burns++;
-  Kit.sfx.hurt();
-  Kit.toast('앗 뜨거! 🔥', '#ffde59');
+  S.burns++; Kit.sfx.hurt(); Kit.toast('앗 뜨거!', '#ffde59');
   const cp = S.plats[S.checkpoint];
-  S.p.x = cp.x + cp.w / 2 - S.p.w / 2; S.p.y = cp.y - S.p.h; S.p.vx = S.p.vy = 0; S.p.inv = 1.5;
+  Object.assign(S.p, { x: cp.x + cp.w / 2 - S.p.w / 2, y: cp.y - S.p.h, vx: 0, vy: 0, inv: 1.5 });
   S.lava = cp.y + 260; S.lavaDelay = 1.5;
   say('용암에 닿았어요. 마지막 수학 발판에서 다시 시작해요.');
 }
-function dust(x, y) { for (let i = 0; i < 6; i++) S.parts.push({ x, y, vx: Kit.rand(-90, 90), vy: Kit.rand(-160, -40), t: .4, c: '#e8d8c0', r: 4 }); }
+function dust(x, y) { for (let i = 0; i < 6; i++) S.parts.push({ x, y, vx: Kit.rand(-90, 90), vy: Kit.rand(-160, -40), t: .4, c: '#f3e6d2', r: 4 }); }
 function sparkle(x, y, c) { for (let i = 0; i < 14; i++) S.parts.push({ x, y, vx: Kit.rand(-220, 220), vy: Kit.rand(-380, -60), t: .7, c, r: 5 }); }
 
 /* ---------------- 그리기 ---------------- */
 const view = { w: 1, h: 1, s: 1, ox: 0 };
-function resize() {
-  const f = Kit.fitCanvas(cv);
-  view.w = f.w; view.h = f.h;
-  view.s = Math.min(f.w / (WW + 40), f.h / 640);
-  view.ox = (f.w - WW * view.s) / 2;
-}
+function resize() { const f = Kit.fitCanvas(cv); view.w = f.w; view.h = f.h; view.s = Math.min(f.w / (WW + 40), f.h / 640); view.ox = (f.w - WW * view.s) / 2; }
 window.addEventListener('resize', resize);
 
 function drawBg() {
   const { w, h } = view;
   if (IMG.bg) {
-    const sc = Math.max(w / IMG.bg.width, h / IMG.bg.height) * 1.08;
+    const sc = Math.max(w / IMG.bg.width, h / IMG.bg.height) * 1.1;
     const iw = IMG.bg.width * sc, ih = IMG.bg.height * sc;
-    const drift = S ? ((S.cam * .03) % 40) : 0;
-    g.drawImage(IMG.bg, (w - iw) / 2, (h - ih) / 2 - drift);
-  } else {
-    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#6b4a3a'); gr.addColorStop(1, '#3a2016');
-    g.fillStyle = gr; g.fillRect(0, 0, w, h);
-  }
-  // 놀이 공간을 살짝 어둡게 해서 발판이 잘 보이게
-  g.fillStyle = 'rgba(30,14,6,.55)';
-  g.fillRect(view.ox, 0, WW * view.s, h);
-  g.fillStyle = 'rgba(255,255,255,.5)';
-  g.fillRect(view.ox - 3 * view.s, 0, 3 * view.s, h); g.fillRect(view.ox + WW * view.s, 0, 3 * view.s, h);
+    const drift = S ? Math.max(-ih * .04, Math.min(ih * .04, S.cam * .02 % (ih * .04))) : 0;
+    g.drawImage(IMG.bg, (w - iw) / 2, (h - ih) / 2 - drift, iw, ih);
+  } else { g.fillStyle = '#4a2a1a'; g.fillRect(0, 0, w, h); }
+  // 놀이 공간: 깊은 굴뚝 느낌 그라데이션
+  const ox = view.ox, ww = WW * view.s;
+  const sh = g.createLinearGradient(ox, 0, ox + ww, 0);
+  sh.addColorStop(0, 'rgba(25,10,4,.72)'); sh.addColorStop(.12, 'rgba(25,10,4,.45)'); sh.addColorStop(.88, 'rgba(25,10,4,.45)'); sh.addColorStop(1, 'rgba(25,10,4,.72)');
+  g.fillStyle = sh; g.fillRect(ox, 0, ww, h);
+  const lg = g.createLinearGradient(0, h * .5, 0, h); lg.addColorStop(0, 'rgba(255,90,20,0)'); lg.addColorStop(1, 'rgba(255,90,20,.25)');
+  g.fillStyle = lg; g.fillRect(0, h * .5, w, h * .5);
 }
 
-function drawPlat(pl, i) {
+function sprite(im, x, y, w, yOff = 6, maxH = 46) {
+  if (!im) return false;
+  const h = Math.min(maxH, w * im.height / im.width);
+  g.drawImage(im, x, y - yOff, w, h);
+  return true;
+}
+function drawPlat(pl) {
   const t = S.time;
   if (pl.locked) {
-    g.save(); g.setLineDash([8, 6]); g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.7)';
-    Kit.rr(g, pl.x, pl.y, pl.w, pl.h, 10); g.stroke(); g.restore();
-    g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '22px Jua, sans-serif'; g.textAlign = 'center';
-    g.fillText('🔒', pl.x + pl.w / 2, pl.y + 18);
+    g.save(); g.globalAlpha = .35 + Math.sin(t * 3) * .1;
+    if (!sprite(IMG.stone, pl.x - 8, pl.y, pl.w + 16)) { g.fillStyle = '#fff'; Kit.rr(g, pl.x, pl.y, pl.w, pl.h, 10); g.fill(); }
+    g.restore();
+    if (IMG.lock) g.drawImage(IMG.lock, pl.x + pl.w / 2 - 15, pl.y - 30 + Math.sin(t * 2) * 3, 30, 32);
     return;
   }
   if (pl.kind === 'ground') {
-    g.fillStyle = '#8b6b4a'; Kit.rr(g, pl.x, pl.y, pl.w, 400, 8); g.fill();
-    g.fillStyle = '#5fcf5a'; Kit.rr(g, pl.x, pl.y, pl.w, 16, 8); g.fill();
+    if (IMG.stone) { for (let k = 0; k < 3; k++) sprite(IMG.stone, pl.x - 14, pl.y + k * 46, pl.w + 28); }
+    else { g.fillStyle = '#8b6b4a'; g.fillRect(pl.x, pl.y, pl.w, 300); }
     return;
   }
-  const colors = { stone: ['#d9c7ad', '#a88c6c'], quiz: ['#ffd23f', '#d79a00'], claw: ['#ff9ad1', '#d55e9c'], exit: ['#8ee87a', '#3fae4a'] }[pl.kind];
-  g.fillStyle = 'rgba(0,0,0,.25)'; Kit.rr(g, pl.x + 3, pl.y + 6, pl.w, pl.h, 10); g.fill();
-  g.fillStyle = colors[1]; Kit.rr(g, pl.x, pl.y + 4, pl.w, pl.h, 10); g.fill();
-  g.fillStyle = colors[0]; Kit.rr(g, pl.x, pl.y, pl.w, pl.h - 4, 10); g.fill();
-  g.strokeStyle = '#2b2340'; g.lineWidth = 3; Kit.rr(g, pl.x, pl.y, pl.w, pl.h + 4, 10); g.stroke();
-  g.fillStyle = 'rgba(255,255,255,.45)'; Kit.rr(g, pl.x + 8, pl.y + 3, pl.w - 16, 4, 2); g.fill();
+  const im = { stone: IMG.stone, quiz: IMG.quiz, claw: IMG.pink, exit: IMG.stone }[pl.kind];
+  if (!sprite(im, pl.x - 8, pl.y, pl.w + 16)) {
+    g.fillStyle = { stone: '#d9c7ad', quiz: '#ffd23f', claw: '#ff9ad1', exit: '#8ee87a' }[pl.kind];
+    Kit.rr(g, pl.x, pl.y, pl.w, pl.h, 10); g.fill();
+  }
   g.textAlign = 'center';
   if (pl.kind === 'quiz') {
-    const bob = Math.sin(t * 4) * 3;
-    g.font = '30px Jua, sans-serif';
-    g.fillStyle = pl.solved ? '#2ec26b' : '#fff';
-    g.strokeStyle = '#2b2340'; g.lineWidth = 5;
-    const lab = pl.solved ? '✔' : '+ − ?';
+    const bob = Math.sin(t * 4 + pl.wob) * 3;
+    g.font = '26px "Black Han Sans", Jua, sans-serif';
+    g.lineWidth = 6; g.strokeStyle = '#2a2150'; g.fillStyle = pl.solved ? '#7dffb0' : '#fff';
+    const lab = pl.solved ? '통과!' : '수학 문';
     g.strokeText(lab, pl.x + pl.w / 2, pl.y - 14 + bob); g.fillText(lab, pl.x + pl.w / 2, pl.y - 14 + bob);
   }
   if (pl.kind === 'claw') {
-    const mx = pl.x + 40, my = pl.y;
-    if (IMG.claw) { const hh = 96, ww = IMG.claw.width / IMG.claw.height * hh; g.drawImage(IMG.claw, mx - ww / 2, my - hh, ww, hh); }
-    else {
-      g.fillStyle = '#ff7eb6'; Kit.rr(g, mx - 30, my - 90, 60, 90, 10); g.fill();
-      g.fillStyle = '#bfe9ff'; Kit.rr(g, mx - 22, my - 80, 44, 44, 6); g.fill();
-      g.font = '20px sans-serif'; g.fillText('🧸', mx, my - 50);
-    }
-    g.font = '18px Jua, sans-serif'; g.fillStyle = '#fff'; g.strokeStyle = '#2b2340'; g.lineWidth = 4;
-    g.strokeText('인형뽑기', mx, my - 104); g.fillText('인형뽑기', mx, my - 104);
+    const mx = pl.x + 46, my = pl.y + 2;
+    if (IMG.claw) { const hh = 104, ww = IMG.claw.width / IMG.claw.height * hh; g.drawImage(IMG.claw, mx - ww / 2, my - hh, ww, hh); }
+    g.font = '20px "Black Han Sans", Jua'; g.lineWidth = 5; g.strokeStyle = '#2a2150'; g.fillStyle = '#ffe3f1';
+    g.strokeText('인형뽑기', mx, my - 112 + Math.sin(t * 3) * 2); g.fillText('인형뽑기', mx, my - 112 + Math.sin(t * 3) * 2);
   }
   if (pl.kind === 'exit') {
-    const dx = pl.x + pl.w / 2, dy = pl.y;
-    const glow = g.createRadialGradient(dx, dy - 40, 5, dx, dy - 40, 90);
-    glow.addColorStop(0, 'rgba(255,255,200,.9)'); glow.addColorStop(1, 'rgba(255,255,200,0)');
-    g.fillStyle = glow; g.fillRect(dx - 90, dy - 130, 180, 130);
-    g.fillStyle = '#7a4a2a'; Kit.rr(g, dx - 30, dy - 76, 60, 76, 26); g.fill();
-    g.fillStyle = '#fff9c4'; Kit.rr(g, dx - 22, dy - 68, 44, 68, 20); g.fill();
-    g.font = '20px Jua, sans-serif'; g.fillStyle = '#fff'; g.strokeStyle = '#2b2340'; g.lineWidth = 4;
-    g.strokeText('탈출구', dx, dy - 86); g.fillText('탈출구', dx, dy - 86);
+    const dx = pl.x + pl.w / 2, dy = pl.y + 4;
+    const glow = g.createRadialGradient(dx, dy - 50, 5, dx, dy - 50, 110);
+    glow.addColorStop(0, 'rgba(255,250,200,.95)'); glow.addColorStop(1, 'rgba(255,250,200,0)');
+    g.fillStyle = glow; g.fillRect(dx - 110, dy - 160, 220, 160);
+    if (IMG.door) { const hh = 96, ww = IMG.door.width / IMG.door.height * hh; g.drawImage(IMG.door, dx - ww / 2, dy - hh, ww, hh); }
+    g.font = '22px "Black Han Sans", Jua'; g.lineWidth = 6; g.strokeStyle = '#2a2150'; g.fillStyle = '#fff6a0';
+    g.strokeText('탈출구', dx, dy - 104); g.fillText('탈출구', dx, dy - 104);
   }
 }
-
 function drawHero() {
   const p = S.p;
   if (p.inv > 0 && Math.floor(p.inv * 10) % 2) return;
   const cx = p.x + p.w / 2, by = p.y + p.h;
-  const sq = p.squash;
-  g.save(); g.translate(cx, by); g.scale(p.face * (1 + sq * .6), 1 - sq);
+  g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(cx, by, 18, 5, 0, 0, 7); g.fill();
+  g.save(); g.translate(cx, by); g.scale(p.face * (1 + p.squash * .6), 1 - p.squash);
   if (!p.onGround) g.rotate(Math.max(-.2, Math.min(.2, p.vy / 3000)));
-  if (IMG.hero) {
-    const hh = 70, ww = IMG.hero.width / IMG.hero.height * hh;
-    g.drawImage(IMG.hero, -ww / 2, -hh, ww, hh);
-  } else {
-    const run = p.onGround && Math.abs(p.vx) > 20 ? Math.sin(S.time * 18) * 5 : 0;
-    g.fillStyle = '#d33'; Kit.rr(g, -14, -34, 28, 22, 8); g.fill();            // 몸
-    g.fillStyle = '#334'; g.fillRect(-11, -12, 8, 12 + run * .3); g.fillRect(3, -12, 8, 12 - run * .3);
-    g.fillStyle = '#ffd9b0'; g.beginPath(); g.arc(0, -46, 16, 0, 7); g.fill();  // 얼굴
-    g.fillStyle = '#ffc21a'; g.beginPath(); g.arc(0, -50, 17, Math.PI, 0); g.fill(); // 헬멧
-    g.fillStyle = '#222'; g.beginPath(); g.arc(6, -45, 2.6, 0, 7); g.fill();
-  }
+  if (IMG.hero) { const hh = 72, ww = IMG.hero.width / IMG.hero.height * hh; g.drawImage(IMG.hero, -ww / 2, -hh, ww, hh); }
+  else { g.fillStyle = '#d33'; g.fillRect(-14, -40, 28, 40); }
   g.restore();
 }
-
 function drawLava() {
   const y0 = S.lava, t = S.time;
-  const glow = g.createLinearGradient(0, y0 - 120, 0, y0);
-  glow.addColorStop(0, 'rgba(255,120,0,0)'); glow.addColorStop(1, 'rgba(255,120,0,.45)');
-  g.fillStyle = glow; g.fillRect(-60, y0 - 120, WW + 120, 120);
-  g.beginPath(); g.moveTo(-60, y0 + 900);
-  for (let x = -60; x <= WW + 60; x += 12) g.lineTo(x, y0 + Math.sin(x * .05 + t * 3) * 6 + Math.sin(x * .021 - t * 2) * 4);
-  g.lineTo(WW + 60, y0 + 900); g.closePath();
-  const lg = g.createLinearGradient(0, y0, 0, y0 + 300);
-  lg.addColorStop(0, '#ffdf3a'); lg.addColorStop(.15, '#ff8a1f'); lg.addColorStop(1, '#c2210f');
-  g.fillStyle = lg; g.fill();
-  g.fillStyle = 'rgba(255,240,150,.8)';
-  for (let i = 0; i < 7; i++) {
-    const bx = (i * 73 + t * 20) % (WW + 40) - 20, ph = (t * 1.3 + i * .7) % 1;
-    g.beginPath(); g.arc(bx, y0 + 20 - ph * 14, 3 + ph * 5, 0, 7); g.fill();
+  const glow = g.createLinearGradient(0, y0 - 140, 0, y0);
+  glow.addColorStop(0, 'rgba(255,120,0,0)'); glow.addColorStop(1, 'rgba(255,140,20,.55)');
+  g.fillStyle = glow; g.fillRect(-80, y0 - 140, WW + 160, 140);
+  const wave = (k, amp, sp, col) => {
+    g.beginPath(); g.moveTo(-80, y0 + 900);
+    for (let x = -80; x <= WW + 80; x += 10) g.lineTo(x, y0 + k + Math.sin(x * .045 + t * sp) * amp + Math.sin(x * .02 - t * 1.7) * 4);
+    g.lineTo(WW + 80, y0 + 900); g.closePath(); g.fillStyle = col; g.fill();
+  };
+  const lg = g.createLinearGradient(0, y0, 0, y0 + 260); lg.addColorStop(0, '#ffe25a'); lg.addColorStop(.12, '#ff9a1f'); lg.addColorStop(1, '#b8180c');
+  wave(-4, 7, 3, '#ff6a1a'); wave(4, 6, -2.4, lg);
+  g.strokeStyle = 'rgba(255,250,190,.9)'; g.lineWidth = 3; g.beginPath();
+  for (let x = -80; x <= WW + 80; x += 10) g.lineTo(x, y0 + 4 + Math.sin(x * .045 - t * 2.4) * 6 + Math.sin(x * .02 - t * 1.7) * 4);
+  g.stroke();
+  for (let i = 0; i < 9; i++) {
+    const bx = (i * 61 + t * 14) % (WW + 40) - 20, ph = (t * 1.1 + i * .37) % 1;
+    g.fillStyle = `rgba(255,245,170,${1 - ph})`; g.beginPath(); g.arc(bx, y0 + 26 - ph * 22, 3 + ph * 7, 0, 7); g.fill();
   }
-  g.font = '28px Jua, sans-serif'; g.textAlign = 'center'; g.fillStyle = 'rgba(255,255,255,.9)';
-  g.fillText('용암', WW / 2, y0 + 44);
 }
-
-function render() {
+function drawEmbers(dt) {
+  S.embers.forEach(e => {
+    e.y -= e.v * dt; if (e.y < S.cam - 20) { e.y = S.cam + view.h / view.s + Math.random() * 60; e.x = Math.random() * WW; }
+    g.fillStyle = `rgba(255,${150 + (e.r * 30) | 0},60,.8)`; g.beginPath(); g.arc(e.x + Math.sin(S.time * 2 + e.v) * 6, e.y, e.r, 0, 7); g.fill();
+  });
+}
+function render(dt) {
   drawBg();
   if (!S) return;
-  const s = view.s;
   g.save();
-  g.setTransform(s, 0, 0, s, view.ox, 0);
+  g.setTransform(view.s, 0, 0, view.s, view.ox, 0);
   g.translate(0, -S.cam);
+  drawEmbers(dt);
   S.plats.forEach(drawPlat);
   S.coins.forEach(c => {
     if (c.got) return;
-    const sx = Math.abs(Math.cos(S.time * 3 + c.x));
-    g.fillStyle = '#ffd23f'; g.strokeStyle = '#b07800'; g.lineWidth = 3;
-    g.beginPath(); g.ellipse(c.x, c.y + Math.sin(S.time * 3 + c.x) * 3, 10 * sx + 1, 11, 0, 0, 7); g.fill(); g.stroke();
+    const sx = Math.abs(Math.cos(S.time * 3 + c.x)), y = c.y + Math.sin(S.time * 3 + c.x) * 3;
+    if (IMG.coin) g.drawImage(IMG.coin, c.x - 13 * sx, y - 13, 26 * sx + .5, 26);
   });
   drawHero();
   S.parts.forEach(o => { g.globalAlpha = Math.min(1, o.t * 2); g.fillStyle = o.c; g.beginPath(); g.arc(o.x, o.y, o.r, 0, 7); g.fill(); });
@@ -460,21 +425,18 @@ function render() {
 /* ---------------- 수학 문 ---------------- */
 let Q = null;
 function openQuiz(idx) {
-  mode = 'quiz';
-  keys.l = keys.r = keys.j = false;
+  mode = 'quiz'; keys.l = keys.r = keys.j = false;
   const q = makeQuestion(S.st.kind);
   Q = { idx, q, tries: 0 };
-  $('quizMsg').textContent = '수학 문을 열어요! 🔑';
+  $('quizMsg').textContent = '수학 문을 열어요!';
   $('quizQ').textContent = q.text;
   $('quizHint').innerHTML = '';
-  const box = $('quizChoices');
-  box.innerHTML = '';
+  const box = $('quizChoices'); box.innerHTML = '';
   box.style.gridTemplateColumns = `repeat(${S.st.n === 3 ? 3 : 2}, 1fr)`;
-  const colors = ['blue', 'green', 'purple', ''];
+  const colors = ['blue', 'green', 'purple', 'orange'];
   Kit.choices(q.ans, S.st.n, 0).forEach((v, i) => {
     const b = document.createElement('button');
-    b.className = 'btn ' + colors[i];
-    b.textContent = v;
+    b.className = 'btn ' + colors[i]; b.textContent = v;
     b.setAttribute('aria-label', `${i + 1}번, ${v}`);
     b.onclick = () => answer(v, b);
     box.appendChild(b);
@@ -488,175 +450,98 @@ function answer(v, btn) {
   if (v === Q.q.ans) {
     Kit.sfx.good();
     const pl = S.plats[Q.idx];
-    pl.solved = true;
-    S.checkpoint = Q.idx;
+    pl.solved = true; S.checkpoint = Q.idx;
     const next = S.plats[Q.idx + 1];
-    if (next) { next.locked = false; sparkle(next.x + next.w / 2, next.y, '#7cf'); }
+    if (next) { next.locked = false; sparkle(next.x + next.w / 2, next.y, '#9ff'); }
     const gain = Q.tries === 0 ? 3 : 1;
-    save.coins += gain; S.solved++;
-    Kit.save(SAVE_KEY, save); updateHud();
-    Kit.toast(`딩동댕! 🪙+${gain}`, '#ffe14d');
+    save.coins += gain; S.solved++; persist(); updateHud();
+    Kit.toast(`딩동댕! +${gain}`, '#ffe14d');
     say(`정답! 발판이 나타났어요. 동전 ${gain}개`);
     $('quizScr').classList.remove('show');
     Q = null;
     setTimeout(() => { if (mode === 'quiz') mode = 'play'; }, 150);
   } else {
-    Q.tries++;
-    Kit.sfx.bad();
-    btn.disabled = true;
+    Q.tries++; Kit.sfx.bad(); btn.disabled = true;
     $('quizPanel').classList.remove('shake'); void $('quizPanel').offsetWidth; $('quizPanel').classList.add('shake');
-    $('quizMsg').textContent = '괜찮아, 다시 해볼까? 💪';
+    $('quizMsg').textContent = '괜찮아, 다시 해 보자!';
     const q = Q.q;
-    if (q.a <= 20 && q.b <= 20) $('quizHint').innerHTML = Kit.dotsHTML(q.a, q.op, q.b);
-    else $('quizHint').innerHTML = `<p>💡 ${q.a}에서 ${q.op === '+' ? '앞으로' : '뒤로'} ${q.b}칸 ${q.op === '+' ? '세어' : '거꾸로 세어'} 봐요!</p>`;
+    $('quizHint').innerHTML = (q.a <= 20 && q.b <= 20) ? Kit.dotsHTML(q.a, q.op, q.b)
+      : `<p>${q.a}에서 ${q.op === '+' ? '앞으로' : '뒤로'} ${q.b}칸 ${q.op === '+' ? '세어' : '거꾸로 세어'} 봐요!</p>`;
     say('다시 해 보아요. 그림 힌트가 나왔어요.');
   }
 }
 $('readBtn').onclick = () => Q && Kit.speak(Kit.mathToSpeech(Q.q.text));
 
 /* ---------------- 인형뽑기 ---------------- */
-const ccv = $('clawCanvas'), cg = ccv.getContext('2d');
-let C = null;
 function openClaw() {
   if (mode !== 'play') return;
-  mode = 'claw';
-  keys.l = keys.r = keys.j = false;
+  mode = 'claw'; keys.l = keys.r = keys.j = false;
   $('actBtn').classList.remove('show');
-  C = { x: .5, dir: 1, state: 'move', y: 0, hold: null, t: 0, dolls: [] };
-  for (let i = 0; i < 6; i++) C.dolls.push({ x: .22 + i * .135, d: pickDoll() });
-  $('clawScr').classList.add('show');
-  clawMsg();
-  $('clawGo').focus();
+  Claw.open({
+    coins: () => save.coins,
+    spend: n => { save.coins -= n; persist(); updateHud(); },
+    win: p => { save.prizes[p.id] = (save.prizes[p.id] || 0) + 1; persist(); updateHud(); },
+    onClose: () => { mode = 'play'; },
+  });
 }
-function pickDoll() {
-  const tot = DOLLS.reduce((a, d) => a + d.w, 0);
-  let r = Math.random() * tot;
-  for (const d of DOLLS) { if ((r -= d.w) < 0) return d; }
-  return DOLLS[0];
-}
-function clawMsg(extra) {
-  $('clawMsg').textContent = (extra ? extra + ' · ' : '') + `내 동전: 🪙 ${save.coins}`;
-  $('clawGo').disabled = save.coins < 5 || C.state !== 'move';
-  if (save.coins < 5 && C.state === 'move' && !extra) $('clawMsg').textContent = '동전이 모자라요! 수학 문제를 풀고 동전을 모아 와요 🪙';
-}
-function clawGo() {
-  if (!C || C.state !== 'move' || save.coins < 5) return;
-  save.coins -= 5; Kit.save(SAVE_KEY, save); updateHud();
-  C.state = 'down'; Kit.sfx.tap(); clawMsg();
-}
-function clawStep(dt) {
-  if (!C) return;
-  C.t += dt;
-  if (C.state === 'move') { C.x += C.dir * dt * .32; if (C.x > .9) { C.x = .9; C.dir = -1; } if (C.x < .2) { C.x = .2; C.dir = 1; } }
-  else if (C.state === 'down') {
-    C.y += dt * 1.1;
-    if (C.y >= 1) {
-      C.y = 1;
-      let best = null, bd = 1;
-      C.dolls.forEach(d => { const dd = Math.abs(d.x - C.x); if (dd < bd) { bd = dd; best = d; } });
-      // 가까울수록 잘 잡힘 (아이들이 즐겁게 성공하도록 넉넉하게)
-      const chance = bd < .05 ? .95 : bd < .09 ? .7 : 0;
-      if (best && Math.random() < chance) { C.hold = best; C.dolls = C.dolls.filter(d => d !== best); Kit.sfx.pop(); }
-      C.state = 'up';
-    }
-  } else if (C.state === 'up') {
-    C.y -= dt * .9;
-    if (C.hold) C.hold.x = C.x;
-    if (C.y <= 0) { C.y = 0; C.state = 'home'; }
-  } else if (C.state === 'home') {
-    C.x -= dt * .5;
-    if (C.hold) C.hold.x = C.x;
-    if (C.x <= .05) {
-      C.x = .05;
-      if (C.hold) {
-        const d = C.hold.d;
-        save.dolls[d.e] = (save.dolls[d.e] || 0) + 1; Kit.save(SAVE_KEY, save); updateHud();
-        Kit.sfx.win(); Kit.toast(`${d.e} ${d.n} 획득!`, '#ffe14d');
-        say(`${d.n} 인형을 뽑았어요!`);
-        C.dolls.push({ x: .22 + Kit.rand(0, 5) * .135, d: pickDoll() });
-        C.state = 'move'; C.dir = 1; C.x = .2; clawMsg(`${d.e} ${d.n} 뽑기 성공!`); C.hold = null;
-      } else { C.state = 'move'; C.dir = 1; C.x = .2; clawMsg('아깝다! 다시 해 볼까?'); }
-    }
-  }
-}
-function clawDraw() {
-  if (!C) return;
-  const f = Kit.fitCanvas(ccv), W = f.w, H = f.h, u = W / 100;
-  cg.clearRect(0, 0, W, H);
-  // 기계 유리 상자
-  const bg = cg.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#d8f3ff'); bg.addColorStop(1, '#9fdcff');
-  cg.fillStyle = bg; cg.fillRect(0, 0, W, H);
-  cg.fillStyle = '#ff8fc4'; cg.fillRect(0, 0, W, u * 6);
-  cg.fillStyle = '#ffd23f'; for (let i = 0; i < 12; i++) { cg.beginPath(); cg.arc((i + .5) * W / 12, u * 3, u * 1.2, 0, 7); cg.fill(); }
-  // 출구 구멍
-  cg.fillStyle = '#5b3a8a'; cg.fillRect(0, H - u * 16, u * 12, u * 16);
-  cg.fillStyle = '#fff'; cg.font = `${u * 3.4}px Jua, sans-serif`; cg.textAlign = 'center'; cg.fillText('나오는 곳', u * 6, H - u * 18);
-  // 인형 더미
-  cg.font = `${u * 11}px sans-serif`; cg.textBaseline = 'middle';
-  const floor = H - u * 9;
-  C.dolls.forEach(d => cg.fillText(d.d.e, d.x * W, floor));
-  // 집게
-  const cx = C.x * W, top = u * 6, maxDrop = floor - u * 12 - top;
-  const cy = top + C.y * maxDrop;
-  cg.strokeStyle = '#555'; cg.lineWidth = u * .8;
-  cg.beginPath(); cg.moveTo(cx, top); cg.lineTo(cx, cy); cg.stroke();
-  cg.fillStyle = '#ffc21a'; cg.strokeStyle = '#b07800'; cg.lineWidth = u * .6;
-  Kit.rr(cg, cx - u * 5, cy, u * 10, u * 4, u); cg.fill(); cg.stroke();
-  const open = C.state === 'move' || C.state === 'down' ? 1 : .3;
-  cg.lineWidth = u * 1.3; cg.strokeStyle = '#d79a00';
-  cg.beginPath(); cg.moveTo(cx - u * 3, cy + u * 4); cg.lineTo(cx - u * (3 + 4 * open), cy + u * 10); cg.lineTo(cx - u * 2, cy + u * 13); cg.stroke();
-  cg.beginPath(); cg.moveTo(cx + u * 3, cy + u * 4); cg.lineTo(cx + u * (3 + 4 * open), cy + u * 10); cg.lineTo(cx + u * 2, cy + u * 13); cg.stroke();
-  if (C.hold) cg.fillText(C.hold.d.e, cx, cy + u * 14);
-  // 조준선
-  if (C.state === 'move') { cg.setLineDash([u, u]); cg.strokeStyle = 'rgba(255,90,95,.6)'; cg.lineWidth = u * .4; cg.beginPath(); cg.moveTo(cx, cy + u * 14); cg.lineTo(cx, floor); cg.stroke(); cg.setLineDash([]); }
-}
-function closeClaw() { $('clawScr').classList.remove('show'); C = null; mode = 'play'; }
-$('clawGo').onclick = clawGo;
-$('clawExit').onclick = closeClaw;
 $('actBtn').onclick = openClaw;
+
+/* ---------------- 보물함 ---------------- */
+function openBox() {
+  const grid = $('boxGrid'); grid.innerHTML = '';
+  const got = Claw.PRIZES.filter(p => save.prizes[p.id]).length;
+  $('boxInfo').textContent = `${Claw.PRIZES.length}개 중 ${got}개 모았어요! 탑 중간의 인형뽑기에서 뽑아요`;
+  Claw.PRIZES.forEach(p => {
+    const n = save.prizes[p.id] || 0, R = Claw.RARITY[p.r];
+    const d = document.createElement('div'); d.className = 'slot' + (n ? '' : ' no');
+    d.innerHTML = `<span class="rb" style="background:${R.c}" title="${R.n}"></span><img src="${Claw.IMG[p.id].src}" alt=""><div class="nm">${n ? p.n : '???'}<br><small style="color:${R.c}">${R.n}</small></div>${n > 1 ? `<span class="cnt">×${n}</span>` : ''}`;
+    d.setAttribute('aria-label', n ? `${p.n}, ${R.n}, ${n}개` : `아직 못 뽑은 ${R.n} 보물`);
+    grid.appendChild(d);
+  });
+  $('boxScr').classList.add('show'); $('boxClose').focus();
+}
+$('boxBtn').onclick = () => { Kit.sfx.tap(); openBox(); };
+$('boxClose').onclick = () => $('boxScr').classList.remove('show');
 
 /* ---------------- 클리어 ---------------- */
 function stageClear() {
-  mode = 'clear';
-  Kit.sfx.win();
+  mode = 'clear'; Kit.sfx.win();
   const stars = S.burns === 0 ? 3 : S.burns <= 2 ? 2 : 1;
   save.stars[S.si] = Math.max(save.stars[S.si] || 0, stars);
   save.unlocked = Math.max(save.unlocked, Math.min(STAGES.length, S.si + 2));
-  save.coins += 5;
-  Kit.save(SAVE_KEY, save); updateHud();
-  $('clearStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
-  $('clearInfo').innerHTML = `수학 문 ${S.solved}개를 열었어요!<br>보너스 동전 🪙+5`;
+  save.coins += 5; persist(); updateHud();
+  $('clearStars').innerHTML = starImgs(stars);
+  $('clearInfo').innerHTML = `수학 문 ${S.solved}개를 열었어요!<br>보너스 동전 +5`;
   $('nextBtn').hidden = S.si >= STAGES.length - 1;
   $('actBtn').classList.remove('show');
   $('clearScr').classList.add('show');
-  say(`탈출 성공! 별 ${stars}개`);
-  Kit.speak('탈출 성공! 정말 잘했어요!');
+  confetti();
+  say(`탈출 성공! 별 ${stars}개`); Kit.speak('탈출 성공! 정말 잘했어요!');
+}
+function confetti() {
+  const c = document.createElement('div'); c.className = 'confetti';
+  const cols = ['#ff6b6b', '#ffd23a', '#3fd27a', '#3d9bff', '#a674ff', '#ff7ec2'];
+  for (let i = 0; i < 70; i++) { const p = document.createElement('i'); p.style.left = Math.random() * 100 + '%'; p.style.background = cols[i % 6]; p.style.animationDuration = 2 + Math.random() * 2 + 's'; p.style.animationDelay = Math.random() * .6 + 's'; c.appendChild(p); }
+  document.body.appendChild(c); setTimeout(() => c.remove(), 4800);
 }
 
 /* ---------------- 시작 화면 ---------------- */
 function showTitle() {
-  mode = 'title'; S = null;
-  hideAll();
+  mode = 'title'; S = null; hideAll();
   $('hud').hidden = $('pad').hidden = $('meter').hidden = true;
   const grid = $('stageGrid'); grid.innerHTML = '';
-  const cols = ['green', 'blue', 'purple', ''];
   STAGES.forEach((st, i) => {
+    const locked = i + 1 > save.unlocked, stars = save.stars[i] || 0;
     const b = document.createElement('button');
-    const locked = i + 1 > save.unlocked;
-    b.className = 'btn ' + cols[i];
-    b.disabled = locked;
-    const stars = save.stars[i] || 0;
-    b.innerHTML = `<span>${locked ? '🔒 ' : ''}${st.name.split(' · ')[1]}</span><small>${st.sub}</small><small>${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</small>`;
-    b.setAttribute('aria-label', `${st.name}, ${st.sub}${locked ? ', 잠김' : ''}, 별 ${stars}개`);
+    b.className = 'btn stage-card ' + st.col; b.disabled = locked;
+    b.innerHTML = `<span class="num">${locked ? `<img src="../assets/ui-lock.png" alt="" style="width:36px;vertical-align:middle">` : i + 1}</span><span><b>${st.name}</b><small>${st.sub}</small></span><span class="st">${starImgs(stars)}</span>`;
+    b.setAttribute('aria-label', `${i + 1}단계 ${st.name}, ${st.sub}${locked ? ', 잠김' : ''}, 별 ${stars}개`);
     b.onclick = () => { Kit.unlockAudio(); startStage(i); };
     grid.appendChild(b);
   });
-  const shelf = $('shelf');
-  const ents = Object.entries(save.dolls);
-  shelf.innerHTML = ents.length ? ents.map(([e, n]) => `<span>${e}<sup>${n}</sup></span>`).join('') : '<small style="font-size:18px">아직 없어요. 탑 중간의 인형뽑기에서 뽑아 봐요!</small>';
   $('titleScr').classList.add('show');
 }
-if (!$('soundSlot').children.length) Kit.soundButtons($('soundSlot'));
+Kit.soundButtons($('soundSlot'));
 
 /* ---------------- 조작 ---------------- */
 function hold(btn, k) {
@@ -667,14 +552,9 @@ function hold(btn, k) {
   btn.addEventListener('contextmenu', e => e.preventDefault());
 }
 hold($('leftBtn'), 'l'); hold($('rightBtn'), 'r'); hold($('jumpBtn'), 'j');
-
 const KEYMAP = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', Space: 'j', ArrowUp: 'j', KeyW: 'j' };
 window.addEventListener('keydown', e => {
-  if (mode === 'quiz' && /^Digit[1-4]$/.test(e.code)) {
-    const b = $('quizChoices').children[+e.code.slice(5) - 1]; if (b && !b.disabled) b.click(); return;
-  }
-  if (mode === 'claw' && (e.code === 'Space' || e.code === 'Enter')) { e.preventDefault(); clawGo(); return; }
-  if (mode === 'claw' && e.code === 'Escape') { closeClaw(); return; }
+  if (mode === 'quiz' && /^Digit[1-4]$/.test(e.code)) { const b = $('quizChoices').children[+e.code.slice(5) - 1]; if (b && !b.disabled) b.click(); return; }
   if (mode === 'play') {
     const k = KEYMAP[e.code];
     if (k) { e.preventDefault(); if (k === 'j' && !keys.j && S) S.p.buf = .14; keys[k] = true; }
@@ -685,7 +565,6 @@ window.addEventListener('keydown', e => {
 window.addEventListener('keyup', e => { const k = KEYMAP[e.code]; if (k) keys[k] = false; });
 window.addEventListener('blur', () => { keys.l = keys.r = keys.j = false; });
 document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play') pause(); });
-
 function pause() { if (mode !== 'play') return; mode = 'pause'; keys.l = keys.r = keys.j = false; $('pauseScr').classList.add('show'); $('resumeBtn').focus(); }
 $('pauseBtn').onclick = pause;
 $('resumeBtn').onclick = () => { $('pauseScr').classList.remove('show'); mode = 'play'; };
@@ -693,21 +572,19 @@ $('restartBtn').onclick = () => startStage(S.si);
 $('menuBtn').onclick = $('menuBtn2').onclick = showTitle;
 $('nextBtn').onclick = () => startStage(Math.min(STAGES.length - 1, S.si + 1));
 
-/* ---------------- 반복 ---------------- */
 let last = performance.now();
-const loop = now => { requestAnimationFrame(loop); step(now); };
 const step = Kit.safe(now => {
   const dt = Math.min(.033, (now - last) / 1000); last = now;
   if (mode === 'play' && S) update(dt);
   else if (S) { S.time += dt; S.parts.forEach(o => { o.x += o.vx * dt; o.y += o.vy * dt; o.vy += 600 * dt; o.t -= dt; }); S.parts = S.parts.filter(o => o.t > 0); }
-  if (mode === 'claw') { clawStep(dt); clawDraw(); }
-  render();
+  render(dt);
 });
+const loop = now => { requestAnimationFrame(loop); step(now); };
 resize(); showTitle(); updateHud();
 requestAnimationFrame(loop);
-// 테스트용
 window.__lava = { get S() { return S; }, get mode() { return mode; }, save };
 })();
 </script>
+<script src="https://ssamzip.vercel.app/views.js" data-key="math-kids-games" defer></script>
 </body>
 </html>

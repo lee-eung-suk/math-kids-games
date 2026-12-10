@@ -72,12 +72,12 @@
 <!-- 시작 -->
 <section class="screen show" id="titleScr">
   <div class="panel">
-    <h1 class="big">구구몬 대모험</h1>
+    <h1 class="big" style="margin:0"><img src="../assets/logo-gugu.png" alt="구구몬 대모험" style="width:min(380px,80%);display:block;margin:-6px auto 0;filter:drop-shadow(0 6px 0 rgba(42,33,80,.4))" onerror="this.replaceWith('구구몬 대모험')"></h1>
     <p class="sub" id="titleSub">구구단을 맞혀서 몬스터를 모으고 키워요!</p>
     <div id="starterArea"></div>
     <div class="row">
       <button class="btn green" id="continueBtn" hidden>▶ 이어서 모험하기</button>
-      <a class="btn white small" href="../index.html">🏠 처음으로</a>
+      <a class="btn white small" href="../index.html"><img class="ico" src="../assets/ui-home.png" alt="">처음으로</a>
     </div>
   </div>
 </section>
@@ -85,16 +85,16 @@
 <!-- 지도 -->
 <section class="screen" id="mapScr">
   <div class="bar">
-    <a class="btn white small icon-btn" href="../index.html" aria-label="처음으로">🏠</a>
+    <a class="btn white small icon-btn" href="../index.html" aria-label="처음으로"><img class="ico" src="../assets/ui-home.png" alt=""></a>
     <div class="chip" aria-label="구구볼 개수">🟡 구구볼 <b id="ballTxt">10</b></div>
-    <div class="chip">📖 <b id="dexTxt">0</b>/152</div>
+    <div class="chip"><img class="ico" src="../assets/ui-trophy.png" alt="">도감 <b id="dexTxt">0</b>/152</div>
     <div class="grow"></div>
     <span id="soundSlot" class="row" style="margin:0"></span>
   </div>
   <div class="wrap">
     <div class="row" style="margin:0 0 12px">
       <button class="btn yellow" id="teamBtn">🐾 내 몬스터</button>
-      <button class="btn purple" id="dexBtn">📖 도감</button>
+      <button class="btn purple" id="dexBtn"><img class="ico" src="../assets/ui-trophy.png" alt="">도감</button>
     </div>
     <p class="sub" style="margin:0 0 10px">어디로 모험을 떠날까요? 구구단 <b>단</b>을 골라요!</p>
     <div class="areas" id="areas"></div>
@@ -116,7 +116,7 @@
       <div class="hint" id="bHint"></div>
       <div class="acts">
         <button class="btn yellow small" id="ballBtn">🟡 구구볼 (<span id="ballTxt2">0</span>)</button>
-        <button class="btn white small" id="readBtn" aria-label="문제 읽어주기">🔊</button>
+        <button class="btn white small" id="readBtn" aria-label="문제 읽어주기"><img class="ico" src="../assets/ui-speaker.png" alt=""></button>
         <button class="btn blue small" id="tableBtn">📋 구구단표</button>
         <button class="btn gray small" id="runBtn">🏃 도망</button>
       </div>
@@ -135,7 +135,7 @@
 
 <!-- 도감 -->
 <section class="screen" id="dexScr">
-  <div class="bar"><button class="btn white small" id="dexBack">◀ 지도</button><div class="chip">📖 잡은 몬스터 <b id="dexTxt2">0</b>/152</div></div>
+  <div class="bar"><button class="btn white small" id="dexBack">◀ 지도</button><div class="chip"><img class="ico" src="../assets/ui-trophy.png" alt="">잡은 몬스터 <b id="dexTxt2">0</b>/152</div></div>
   <div class="wrap"><div class="grid dex" id="dexGrid"></div></div>
 </section>
 
@@ -231,7 +231,7 @@ function goMap() {
     const b = document.createElement('button'); b.className = 'area'; b.style.background = a.col;
     const locked = a.legend && caughtCount() < LEGEND_NEED;
     b.disabled = locked;
-    b.innerHTML = `<span class="em" aria-hidden="true">${locked ? '🔒' : a.em}</span>${a.n}<small>${locked ? `몬스터 ${LEGEND_NEED}종류를 모으면 열려요 (${caughtCount()}/${LEGEND_NEED})` : a.sub || `${a.dan} × 1 ~ ${a.dan} × 9`}</small>`;
+    b.innerHTML = `<span class="em" aria-hidden="true">${locked ? '<img src="../assets/ui-lock.png" alt="" style="width:1em;height:1em">' : a.em}</span>${a.n}<small>${locked ? `몬스터 ${LEGEND_NEED}종류를 모으면 열려요 (${caughtCount()}/${LEGEND_NEED})` : a.sub || `${a.dan} × 1 ~ ${a.dan} × 9`}</small>`;
     b.onclick = () => { Kit.sfx.tap(); startBattle(a); };
     box.appendChild(b);
   });
@@ -608,5 +608,6 @@ title();
 window.__gugu = { save, get B() { return B; }, gainXp, MONS };
 })();
 </script>
+<script src="https://ssamzip.vercel.app/views.js" data-key="math-kids-games" defer></script>
 </body>
 </html>
