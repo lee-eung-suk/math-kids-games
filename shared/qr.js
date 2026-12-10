@@ -25,6 +25,12 @@
   .qr-card small { font-size: 14px; opacity: .7; }
   .qr-big svg { width: min(70vh, 82vw, 520px); height: auto; display: block; margin: 0 auto; }
   .qr-url { font-size: clamp(16px, 2.6vw, 22px); word-break: break-all; background: #fff3cf; border-radius: 12px; padding: 6px 12px; display: inline-block; margin: 10px 0 4px; }
+  .qr-home { display: inline-flex; align-items: center; gap: 16px; background: #fff; border: 4px solid #2a2150; border-radius: 26px; box-shadow: 0 7px 0 #2a2150; padding: 12px 22px 12px 12px; cursor: pointer; font: inherit; color: #2a2150; text-align: left; }
+  .qr-home:hover, .qr-home:focus-visible { outline: 5px solid #ffe14d; outline-offset: 3px; }
+  .qr-home svg { width: clamp(110px, 18vw, 150px); height: auto; display: block; }
+  .qr-home b { display: block; font-family: 'Black Han Sans','Jua',sans-serif; font-size: clamp(22px, 3.4vw, 30px); font-weight: normal; }
+  .qr-home span { display: block; font-size: clamp(15px, 2.2vw, 19px); line-height: 1.4; }
+  .qr-home small { display: inline-block; margin-top: 6px; background: #fff3cf; border-radius: 10px; padding: 2px 10px; font-size: 15px; }
   .qr-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
   `;
   document.head.appendChild(css);
@@ -45,7 +51,7 @@
   function showOne(item, withBack) {
     mount();
     const url = BASE + item.path;
-    box.innerHTML = `<h2>${item.name}</h2><p>태블릿·휴대폰 카메라로 찍으면 바로 들어와요!</p>
+    box.innerHTML = `<h2>${item.name}</h2><p>태블릿·휴대폰 카메라로 찍으면 게임 3총사 첫 화면이 열려요!</p>
       <div class="qr-big">${svg(url)}</div><div class="qr-url">${url.replace('https://', '')}</div>
       <div class="qr-row">${withBack ? '<button class="btn blue small" data-back>◀ 모두 보기</button>' : ''}<button class="btn green" data-close>닫기</button></div>`;
     box.querySelector('[data-close]').onclick = close;
@@ -73,9 +79,19 @@
     b.className = cls;
     b.innerHTML = `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="width:26px;height:26px"><g fill="#2a2150"><rect x="2" y="2" width="8" height="8" rx="1.5"/><rect x="14" y="2" width="8" height="8" rx="1.5"/><rect x="2" y="14" width="8" height="8" rx="1.5"/><rect x="14" y="14" width="3" height="3"/><rect x="19" y="14" width="3" height="3"/><rect x="14" y="19" width="3" height="3"/><rect x="19" y="19" width="3" height="3"/></g><g fill="#fff"><rect x="4.5" y="4.5" width="3" height="3"/><rect x="16.5" y="4.5" width="3" height="3"/><rect x="4.5" y="16.5" width="3" height="3"/></g></svg>QR`;
     b.setAttribute('aria-label', 'QR 코드 보기');
-    b.onclick = () => { lastFocus = b; path == null ? showAll() : showOne(ALL.find(a => a.path === path) || ALL[0], true); };
+    // 모든 QR 버튼은 공동 첫 화면(랜딩) QR 하나를 보여 줘요
+    b.onclick = () => { lastFocus = b; showOne(ALL[0], false); };
     parent.appendChild(b);
     return b;
   }
-  window.QR = { showAll, showOne: p => showOne(ALL.find(a => a.path === p) || ALL[0], false), button, close };
+  // 첫 화면에 바로 보이는 공동 QR 카드
+  function card(parent) {
+    const b = document.createElement('button');
+    b.className = 'qr-home'; b.setAttribute('aria-label', '공동 QR 코드 크게 보기');
+    b.innerHTML = `${svg(BASE)}<div><b>모두 이 QR로 들어와요!</b><span>태블릿·휴대폰 카메라로 찍으면<br>게임 3총사 첫 화면이 열려요.</span><small>${BASE.replace('https://', '')} · 누르면 크게</small></div>`;
+    b.onclick = () => { lastFocus = b; showOne(ALL[0], false); };
+    parent.appendChild(b);
+    return b;
+  }
+  window.QR = { card, showAll, showOne: p => showOne(ALL.find(a => a.path === p) || ALL[0], false), button, close };
 })();
